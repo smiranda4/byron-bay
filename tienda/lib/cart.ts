@@ -30,9 +30,7 @@ let state: CartState = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function load() {
-  if (loaded || typeof window === 'undefined') return;
-  loaded = true;
+function readStorage() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const items = raw ? (JSON.parse(raw) as CartItem[]) : [];
@@ -40,10 +38,17 @@ function load() {
   } catch {
     // Storage bloqueado o datos corruptos: arrancamos con el carrito vacío.
   }
+}
+
+function load() {
+  if (loaded || typeof window === 'undefined') return;
+  loaded = true;
+  readStorage();
+  // Sincroniza con otras pestañas. Se registra una sola vez: antes cada
+  // cambio en otra pestaña duplicaba los listeners.
   window.addEventListener('storage', (e) => {
     if (e.key !== STORAGE_KEY) return;
-    loaded = false;
-    load();
+    readStorage();
     emit();
   });
 }

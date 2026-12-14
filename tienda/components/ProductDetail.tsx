@@ -4,16 +4,28 @@ import Image from 'next/image';
 import { useState } from 'react';
 import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
-import { cart } from '@/lib/cart';
+import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
 
-export default function ProductDetail({ product, initialColor }: { product: Product; initialColor: string }) {
+export default function ProductDetail({
+  product,
+  initialColor,
+  loading = false,
+}: {
+  product: Product;
+  initialColor: string;
+  /** Mientras llega el color de la URL: sin foto, para no mostrar otro color. */
+  loading?: boolean;
+}) {
+  const { items } = useCart();
   const [colorSlug, setColorSlug] = useState(initialColor);
   const [size, setSize] = useState<Size | null>(null);
   const [error, setError] = useState('');
   const color = product.colors.find((c) => c.slug === colorSlug) ?? product.colors[0];
   const stock = size ? color.stock[size] : 0;
+  const inCart = size ? (items.find((i) => i.id === variantId(product, color, size))?.qty ?? 0) : 0;
+  const left = stock - inCart;
 
   function selectColor(slug: string) {
     setColorSlug(slug);
@@ -27,6 +39,10 @@ export default function ProductDetail({ product, initialColor }: { product: Prod
   function addToCart() {
     if (!size) {
       setError('Elegí un talle.');
+      return;
+    }
+    if (left <= 0) {
+      setError('Ya tenés en el carrito todo el stock de este talle.');
       return;
     }
     cart.add({
@@ -45,7 +61,11 @@ export default function ProductDetail({ product, initialColor }: { product: Prod
   return (
     <div className="pdp">
       <div className="pdp__media">
-        <Image src={color.image} alt={`${product.name} ${color.name}`} fill sizes="(max-width: 899px) 100vw, 55vw" priority />
+        {loading ? (
+          <div className="skeleton" style={{ position: 'absolute', inset: 0 }} />
+        ) : (
+          <Image src={color.image} alt={`${product.name} ${color.name}`} fill sizes="(max-width: 899px) 100vw, 55vw" priority />
+        )}
       </div>
       <div className="pdp__info">
         <p className="eyebrow">Colección 01 · Oversize unisex</p>
@@ -84,7 +104,7 @@ export default function ProductDetail({ product, initialColor }: { product: Prod
               );
             })}
           </div>
-          {size && stock > 0 && stock <= 3 && <span className="pdp__stock">¡Quedan {stock}!</span>}
+          {size && left > 0 && stock <= 3 && <span className="pdp__stock">¡Quedan {left}!</span>}
           {error && (
             <span className="pdp__error" role="alert">
               {error}
