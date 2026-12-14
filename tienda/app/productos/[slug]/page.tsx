@@ -22,7 +22,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+export default function ProductPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  // Las fichas de la build salen completas. Un producto nuevo del admin no
+  // tiene ficha pregenerada: se muestra este esqueleto mientras se busca.
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="pdp" aria-busy="true">
+      <div className="pdp__media">
+        <div className="skeleton" style={{ position: 'absolute', inset: 0 }} />
+      </div>
+      <div className="pdp__info" />
+    </div>
+  );
+}
+
+async function ProductContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
 

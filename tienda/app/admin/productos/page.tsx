@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import AdminNav from '@/components/admin/AdminNav';
+import NewProductForm from '@/components/admin/NewProductForm';
 import ProductEditor from '@/components/admin/ProductEditor';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listAdminProducts } from '@/lib/admin-data';
@@ -24,15 +25,13 @@ async function Products() {
   const products = await listAdminProducts();
   return (
     <div className="admin__products">
+      <NewProductForm />
       {products.map((p) => (
         <ProductEditor key={p.slug} product={p} />
       ))}
-      <p className="cart-summary__note">
-        Para sumar un producto o un color nuevo, por ahora escribime y lo agrego. Las fotos están en <code>public/img</code>.{' '}
-        <Link href="/productos" className="link-button">
-          Ver la tienda
-        </Link>
-      </p>
+      <Link href="/productos" className="link-button">
+        Ver la tienda
+      </Link>
     </div>
   );
 }

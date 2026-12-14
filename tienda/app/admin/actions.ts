@@ -3,17 +3,48 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { logIn, logOut, requireAdmin } from '@/lib/admin-auth';
-import { cancelOrder, listAdminProducts, markPaid, markShipped, updateProduct } from '@/lib/admin-data';
+import {
+  addColor,
+  cancelOrder,
+  changeColorPhoto,
+  createProduct,
+  deleteColor,
+  deleteProduct,
+  listAdminProducts,
+  markPaid,
+  markShipped,
+  updateProduct,
+} from '@/lib/admin-data';
+import type { ProductType } from '@/lib/catalog';
+import { checkPhoto } from '@/lib/storage';
 
 /** El catálogo cambió: la tienda se actualiza en la próxima visita a cada página. */
-async function refreshCatalog() {
+async function refreshCatalog(removedSlug?: string) {
   updateTag('catalogo');
   // Las páginas prerenderizadas (portada y fichas) guardan su propia copia.
   revalidatePath('/');
-  for (const p of await listAdminProducts()) revalidatePath(`/productos/${p.slug}`);
+  // Solo las visibles: revalidar la ficha de un producto oculto la deja
+  // guardada como "no existe" y tarda una visita más en aparecer.
+  for (const p of await listAdminProducts()) if (p.active) revalidatePath(`/productos/${p.slug}`);
+  if (removedSlug) revalidatePath(`/productos/${removedSlug}`);
 }
 
 export type FormState = { error?: string; ok?: string };
+
+function text(formData: FormData, key: string, max: number): string {
+  const value = formData.get(key);
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+function parsePrice(formData: FormData): number | null {
+  const price = Number(formData.get('price'));
+  return Number.isInteger(price) && price > 0 && price <= 1_000_000 ? price : null;
+}
+
+function photo(formData: FormData): File | null {
+  const file = formData.get('photo');
+  return file instanceof File && file.size > 0 ? file : null;
+}
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const attempt = String(formData.get('password') ?? '');
@@ -51,8 +82,8 @@ export async function productAction(slug: string, _prev: FormState, formData: Fo
   const product = (await listAdminProducts()).find((p) => p.slug === slug);
   if (!product) return { error: 'Ese producto ya no existe.' };
 
-  const price = Number(formData.get('price'));
-  if (!Number.isInteger(price) || price <= 0 || price > 1_000_000) return { error: 'El precio tiene que ser un número entero mayor que 0.' };
+  const price = parsePrice(formData);
+  if (price === null) return { error: 'El precio tiene que ser un número entero mayor que 0.' };
 
   const stock: { id: string; stock: number }[] = [];
   for (const color of product.colors) {
@@ -64,8 +95,71 @@ export async function productAction(slug: string, _prev: FormState, formData: Fo
     }
   }
 
-  const badge = String(formData.get('badge') ?? '').trim().slice(0, 40) || null;
-  await updateProduct(slug, { price, badge, active: formData.get('active') === 'on' }, stock);
+  const name = text(formData, 'name', 80);
+  const shortName = text(formData, 'short_name', 40);
+  if (name.length < 2 || shortName.length < 2) return { error: 'Escribí el nombre y el nombre corto.' };
+  const badge = text(formData, 'badge', 40) || null;
+  await updateProduct(
+    slug,
+    { name, short_name: shortName, description: text(formData, 'description', 1000), price, badge, active: formData.get('active') === 'on' },
+    stock,
+  );
   await refreshCatalog();
   return { ok: 'Guardado. La tienda lo muestra en unos segundos.' };
+}
+
+export async function createProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = text(formData, 'name', 80);
+  const shortName = text(formData, 'short_name', 40) || name;
+  const type = formData.get('type');
+  const price = parsePrice(formData);
+  if (name.length < 2) return { error: 'Escribí el nombre del producto.' };
+  if (type !== 'buzo' && type !== 'canguro') return { error: 'Elegí el tipo de prenda.' };
+  if (price === null) return { error: 'El precio tiene que ser un número entero mayor que 0.' };
+  await createProduct({ name, shortName, type: type as ProductType, price, description: text(formData, 'description', 1000) });
+  await refreshCatalog();
+  return { ok: `Creado "${name}". Agregale colores con foto y marcalo visible para que aparezca en la tienda.` };
+}
+
+export async function addColorAction(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = text(formData, 'name', 40);
+  const hex = text(formData, 'hex', 7);
+  const file = photo(formData);
+  if (name.length < 2) return { error: 'Escribí el nombre del color.' };
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return { error: 'Elegí el tono del color.' };
+  if (!file) return { error: 'Elegí una foto del producto en ese color.' };
+  const problem = checkPhoto(file);
+  if (problem) return { error: problem };
+  if ((await addColor(slug, { name, hex, photo: file })) === 'repetido') return { error: `Ya hay un color "${name}".` };
+  await refreshCatalog();
+  return { ok: `Agregado ${name}, con stock 0. Cargá el stock arriba y guardá.` };
+}
+
+export async function colorPhotoAction(slug: string, color: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const file = photo(formData);
+  if (!file) return { error: 'Elegí una foto.' };
+  const problem = checkPhoto(file);
+  if (problem) return { error: problem };
+  await changeColorPhoto(slug, color, file);
+  await refreshCatalog();
+  return { ok: 'Foto cambiada.' };
+}
+
+export async function deleteColorAction(slug: string, color: string): Promise<FormState> {
+  await requireAdmin();
+  if ((await deleteColor(slug, color)) === 'con_pedidos')
+    return { error: 'Este color ya tiene pedidos, así que no se puede borrar. Poné su stock en 0 para que figure agotado.' };
+  await refreshCatalog();
+  return { ok: 'Color quitado.' };
+}
+
+export async function deleteProductAction(slug: string): Promise<FormState> {
+  await requireAdmin();
+  if ((await deleteProduct(slug)) === 'con_pedidos')
+    return { error: 'Este producto ya tiene pedidos, así que no se puede borrar. Desmarcá "Visible en la tienda" para ocultarlo.' };
+  await refreshCatalog(slug);
+  return { ok: 'Producto quitado.' };
 }

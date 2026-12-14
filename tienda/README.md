@@ -55,7 +55,9 @@ Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
 Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
 
 - **Pedidos:** lista por estado (sin pagar, pagado, enviado, cancelado) y detalle con los datos del cliente y un botón para escribirle por WhatsApp. Cuando te pagan por transferencia o en efectivo, "Marcar como pagado" descuenta el stock; después, "Marcar como enviado". Un pedido sin pagar se puede cancelar.
-- **Productos:** precio, etiqueta (por ejemplo "Más vendido"), si se ve en la tienda y el stock de cada color y talle. Los cambios se ven en la tienda en unos segundos.
+- **Productos:** precio, nombre, descripción, etiqueta (por ejemplo "Más vendido"), si se ve en la tienda y el stock de cada color y talle. Los cambios se ven en la tienda en unos segundos.
+- **Nuevo producto:** se crea oculto; se le agregan colores (nombre, tono y foto) y se marca visible. Las fotos se achican en el navegador y se guardan en Supabase Storage, en el bucket `productos`, que se crea solo la primera vez.
+- **Quitar:** un color o un producto se puede quitar si nunca se vendió. Si ya tiene pedidos, se oculta (producto) o se deja con stock 0 (color).
 - La sesión dura 14 días. Cambiar la contraseña cierra todas las sesiones.
 
 ## Dónde se cambia cada cosa

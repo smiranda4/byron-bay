@@ -1,6 +1,7 @@
 import 'server-only';
-import { SIZES } from './catalog';
+import { SIZES, type ProductType } from './catalog';
 import type { Order } from './orders';
+import { deletePhoto, uploadPhoto } from './storage';
 import { supabaseAdmin } from './supabase';
 
 // Lecturas y cambios del panel de admin. Usan la clave secreta, así que
@@ -84,7 +85,10 @@ export async function cancelOrder(id: string): Promise<void> {
 
 export type AdminProduct = {
   slug: string;
+  type: ProductType;
   name: string;
+  short_name: string;
+  description: string;
   price: number;
   badge: string | null;
   active: boolean;
@@ -94,7 +98,7 @@ export type AdminProduct = {
 export async function listAdminProducts(): Promise<AdminProduct[]> {
   const { data, error } = await supabaseAdmin()
     .from('products')
-    .select('slug, name, price, badge, active, position, product_colors (slug, name, hex, image, position, variants (id, size, stock))')
+    .select('slug, type, name, short_name, description, price, badge, active, position, product_colors (slug, name, hex, image, position, variants (id, size, stock))')
     .order('position');
   if (error) throw new Error(`No se pudieron leer los productos: ${error.message}`);
   type Row = Omit<AdminProduct, 'colors'> & { product_colors: (AdminProduct['colors'][number] & { position: number })[] };
@@ -120,7 +124,7 @@ export function uyWhatsapp(phone: string): string {
 
 export async function updateProduct(
   slug: string,
-  changes: { price: number; badge: string | null; active: boolean },
+  changes: { name: string; short_name: string; description: string; price: number; badge: string | null; active: boolean },
   stock: { id: string; stock: number }[],
 ): Promise<void> {
   const db = supabaseAdmin();
@@ -133,4 +137,126 @@ export async function updateProduct(
     const { error: e } = await db.from('variants').update({ stock: v.stock }).eq('id', v.id).eq('product_slug', slug);
     if (e) throw new Error(`No se pudo guardar el stock: ${e.message}`);
   }
+}
+
+/** "Buzo Cuello V" → "buzo-cuello-v". */
+export function slugify(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+/** Crea el producto oculto: se muestra cuando tenga colores y lo marques visible. */
+export async function createProduct(input: {
+  name: string;
+  shortName: string;
+  type: ProductType;
+  price: number;
+  description: string;
+}): Promise<string> {
+  const db = supabaseAdmin();
+  const base = slugify(input.name) || 'producto';
+  const { data: existing, error } = await db.from('products').select('slug, position');
+  if (error) throw new Error(`No se pudieron leer los productos: ${error.message}`);
+  const taken = new Set(existing.map((p) => p.slug as string));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  const position = existing.reduce((max, p) => Math.max(max, (p.position as number) + 1), 0);
+
+  const { error: insertError } = await db.from('products').insert({
+    slug,
+    type: input.type,
+    name: input.name,
+    short_name: input.shortName,
+    price: input.price,
+    description: input.description,
+    details: [],
+    position,
+    active: false,
+  });
+  if (insertError) throw new Error(`No se pudo crear el producto: ${insertError.message}`);
+  return slug;
+}
+
+async function hasOrders(variantPrefix: string): Promise<boolean> {
+  const { count, error } = await supabaseAdmin()
+    .from('order_items')
+    .select('id', { count: 'exact', head: true })
+    .like('variant_id', `${variantPrefix}%`);
+  if (error) throw new Error(`No se pudieron revisar los pedidos: ${error.message}`);
+  return (count ?? 0) > 0;
+}
+
+/** Agrega un color con su foto y stock 0 en cada talle. */
+export async function addColor(productSlug: string, input: { name: string; hex: string; photo: File }): Promise<'ok' | 'repetido'> {
+  const db = supabaseAdmin();
+  const colorSlug = slugify(input.name);
+  const { data: colors, error } = await db.from('product_colors').select('slug, position').eq('product_slug', productSlug);
+  if (error) throw new Error(`No se pudieron leer los colores: ${error.message}`);
+  if (colors.some((c) => c.slug === colorSlug)) return 'repetido';
+  const position = colors.reduce((max, c) => Math.max(max, (c.position as number) + 1), 0);
+
+  const image = await uploadPhoto(productSlug, colorSlug, input.photo);
+  const { error: colorError } = await db
+    .from('product_colors')
+    .insert({ product_slug: productSlug, slug: colorSlug, name: input.name, hex: input.hex, image, position });
+  if (colorError) {
+    await deletePhoto(image);
+    throw new Error(`No se pudo agregar el color: ${colorError.message}`);
+  }
+  const { error: variantsError } = await db.from('variants').insert(
+    SIZES.map((size) => ({ id: `${productSlug}:${colorSlug}:${size}`, product_slug: productSlug, color_slug: colorSlug, size, stock: 0 })),
+  );
+  if (variantsError) throw new Error(`No se pudieron crear los talles: ${variantsError.message}`);
+  return 'ok';
+}
+
+export async function changeColorPhoto(productSlug: string, colorSlug: string, photo: File): Promise<void> {
+  const db = supabaseAdmin();
+  const { data: color, error } = await db
+    .from('product_colors')
+    .select('image')
+    .eq('product_slug', productSlug)
+    .eq('slug', colorSlug)
+    .single();
+  if (error) throw new Error(`No se encontró el color: ${error.message}`);
+  const image = await uploadPhoto(productSlug, colorSlug, photo);
+  const { error: updateError } = await db
+    .from('product_colors')
+    .update({ image })
+    .eq('product_slug', productSlug)
+    .eq('slug', colorSlug);
+  if (updateError) throw new Error(`No se pudo cambiar la foto: ${updateError.message}`);
+  await deletePhoto(color.image as string);
+}
+
+/** No borra colores que ya se vendieron: los pedidos los necesitan. */
+export async function deleteColor(productSlug: string, colorSlug: string): Promise<'ok' | 'con_pedidos'> {
+  if (await hasOrders(`${productSlug}:${colorSlug}:`)) return 'con_pedidos';
+  const db = supabaseAdmin();
+  const { data: color } = await db
+    .from('product_colors')
+    .select('image')
+    .eq('product_slug', productSlug)
+    .eq('slug', colorSlug)
+    .maybeSingle();
+  const { error } = await db.from('product_colors').delete().eq('product_slug', productSlug).eq('slug', colorSlug);
+  if (error) throw new Error(`No se pudo quitar el color: ${error.message}`);
+  if (color?.image) await deletePhoto(color.image as string);
+  return 'ok';
+}
+
+/** No borra productos que ya se vendieron: se pueden ocultar. */
+export async function deleteProduct(productSlug: string): Promise<'ok' | 'con_pedidos'> {
+  if (await hasOrders(`${productSlug}:`)) return 'con_pedidos';
+  const db = supabaseAdmin();
+  const { data: colors } = await db.from('product_colors').select('image').eq('product_slug', productSlug);
+  const { error } = await db.from('products').delete().eq('slug', productSlug);
+  if (error) throw new Error(`No se pudo quitar el producto: ${error.message}`);
+  for (const c of colors ?? []) await deletePhoto(c.image as string);
+  return 'ok';
 }
