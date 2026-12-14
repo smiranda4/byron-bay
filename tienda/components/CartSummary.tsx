@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { cartSubtotal, type CartItem } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 
@@ -10,12 +11,10 @@ export default function CartSummary({ items }: { items: CartItem[] }) {
         <span>Subtotal</span>
         <strong>{formatPrice(cartSubtotal(items))}</strong>
       </div>
-      <p className="cart-summary__note">Envío y descuentos se calculan al finalizar la compra. Hasta 12 cuotas con Mercado Pago.</p>
-      {/* El checkout llega en la etapa 3. */}
-      <button type="button" className="btn btn--dark btn--block" disabled title="Disponible próximamente">
+      <p className="cart-summary__note">El envío se calcula al finalizar la compra.</p>
+      <Link href="/checkout" className="btn btn--dark btn--block">
         Finalizar compra
-      </button>
-      <p className="cart-summary__soon">Muy pronto vas a poder pagar acá. Mientras tanto, escribinos por WhatsApp o Instagram.</p>
+      </Link>
     </div>
   );
 }
