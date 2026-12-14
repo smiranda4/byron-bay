@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import ProductCard from '@/components/ProductCard';
-import { getProducts, productCards, type ProductType } from '@/lib/catalog';
+import { productCards, type ProductType } from '@/lib/catalog';
+import { getProducts } from '@/lib/products';
 
 export const metadata: Metadata = {
   title: 'Colección',

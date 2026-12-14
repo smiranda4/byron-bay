@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import SizeGuide from '@/components/SizeGuide';
-import { getProducts } from '@/lib/catalog';
+import { getProducts } from '@/lib/products';
 import { SITE, whatsappUrl } from '@/lib/site';
 
 // Las cuatro tarjetas de la portada, como en el diseño.
