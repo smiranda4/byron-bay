@@ -93,6 +93,13 @@ alter table public.variants       enable row level security;
 alter table public.orders         enable row level security;
 alter table public.order_items    enable row level security;
 
+-- Los proyectos nuevos de Supabase ya no exponen las tablas a la API
+-- automáticamente: cada rol necesita su permiso explícito.
+grant select on public.products, public.product_colors, public.variants to anon, authenticated;
+grant select, insert, update, delete
+  on public.products, public.product_colors, public.variants, public.orders, public.order_items
+  to service_role;
+
 create policy "catálogo visible" on public.products
   for select to anon, authenticated using (active);
 create policy "colores visibles" on public.product_colors
