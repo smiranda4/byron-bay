@@ -26,9 +26,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   const product = await getProduct((await params).slug);
   if (!product) notFound();
 
-  // El color de la URL (?color=) se resuelve por pedido; mientras, se muestra el primero.
+  // El color de la URL (?color=) se resuelve por pedido; mientras, se muestra la
+  // ficha sin foto para no precargar ni mostrar la foto de otro color.
   return (
-    <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} />}>
+    <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} loading />}>
       <WithColor product={product} searchParams={searchParams} />
     </Suspense>
   );

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import Swatches from './Swatches';
 import { formatPrice } from '@/lib/format';
-import { totalStock, type Product } from '@/lib/catalog';
+import { SIZES, totalStock, type Product } from '@/lib/catalog';
 
 export default function ProductCard({
   product,
@@ -21,6 +21,7 @@ export default function ProductCard({
   const [colorSlug, setColorSlug] = useState(initialColor ?? product.colors[0].slug);
   const color = product.colors.find((c) => c.slug === colorSlug) ?? product.colors[0];
   const soldOut = totalStock(color) === 0;
+  const sizes = SIZES.filter((s) => color.stock[s] > 0);
   const href = `/productos/${product.slug}?color=${color.slug}`;
 
   return (
@@ -42,7 +43,7 @@ export default function ProductCard({
       <div className="product__info">
         <Link href={href} className="product__name">
           <strong>{product.name}</strong>
-          <span className="product__variant">{color.name} · S · M</span>
+          <span className="product__variant">{[color.name, ...sizes].join(' · ')}</span>
         </Link>
         <span className="product__price">{formatPrice(product.price)}</span>
       </div>
