@@ -3,9 +3,9 @@
 import { usePathname } from 'next/navigation';
 import { SITE, whatsappUrl } from '@/lib/site';
 
-// En la ficha, el carrito y el checkout el botón fijo tapaba "Agregar al carrito" en el
+// En la ficha, el carrito, el checkout y el admin el botón fijo tapaba "Agregar al carrito" en el
 // celular; ahí ya hay un botón principal, así que no se muestra.
-const HIDDEN_ON = [/^\/productos\/[^/]+$/, /^\/carrito$/, /^\/checkout$/];
+const HIDDEN_ON = [/^\/productos\/[^/]+$/, /^\/carrito$/, /^\/checkout$/, /^\/admin(\/|$)/];
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
