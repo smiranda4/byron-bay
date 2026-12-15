@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import ProductCard from '@/components/ProductCard';
 import ProductDetail from '@/components/ProductDetail';
-import type { Product } from '@/lib/catalog';
+import { relatedCards, type Product } from '@/lib/catalog';
 import { getProduct, getProducts } from '@/lib/products';
 
 type Params = Promise<{ slug: string }>;
@@ -59,5 +60,22 @@ async function ProductContent({ params, searchParams }: { params: Params; search
 async function WithColor({ product, searchParams }: { product: Product; searchParams: SearchParams }) {
   const { color } = await searchParams;
   const initialColor = product.colors.find((c) => c.slug === color)?.slug ?? product.colors[0].slug;
-  return <ProductDetail key={product.slug} product={product} initialColor={initialColor} />;
+  const related = relatedCards(await getProducts(), product, initialColor);
+  return (
+    <>
+      <ProductDetail key={product.slug} product={product} initialColor={initialColor} />
+      {related.length > 0 && (
+        <section className="collection related" aria-labelledby="related-title">
+          <h2 className="h2" id="related-title">
+            También te puede gustar
+          </h2>
+          <div className="products">
+            {related.map(({ product: p, color }) => (
+              <ProductCard key={`${p.slug}-${color.slug}`} product={p} initialColor={color.slug} showSwatches={false} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
 }
