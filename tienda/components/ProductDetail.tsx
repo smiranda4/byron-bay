@@ -8,6 +8,7 @@ import StockAlert from './StockAlert';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
+import { SITE, whatsappUrl } from '@/lib/site';
 
 export default function ProductDetail({
   product,
@@ -116,6 +117,14 @@ export default function ProductDetail({
         <button type="button" className="btn btn--dark btn--block" onClick={addToCart}>
           Agregar al carrito
         </button>
+        <a
+          className="btn btn--outline btn--block pdp__wa"
+          href={whatsappUrl(`Hola! Quiero comprar ${product.name} ${color.name}${size ? ` talle ${size}` : ''}.`)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {SITE.whatsappNumber ? 'Comprar por WhatsApp' : 'Consultar por Instagram'}
+        </a>
         <StockAlert key={color.slug} product={product} color={color} />
 
         <p className="pdp__desc">{product.description}</p>
