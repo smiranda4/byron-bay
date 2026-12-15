@@ -82,6 +82,17 @@ Sirven para ver cuánta gente entra, qué mira y de qué anuncio de Instagram vi
 
 Eventos que se mandan a los dos: página vista, producto visto, agregado al carrito, inicio de compra y compra (con el número de pedido, una sola vez por pedido).
 
+## Google, Instagram y Facebook
+
+**Google (precio, stock y estrellas en los resultados).** Cada ficha le cuenta a Google, sin que se vea en la página, el precio, si hay stock de cada color y talle, y el promedio de estrellas de las reseñas aprobadas. La portada le cuenta el nombre de la marca, el logo y el Instagram. No hay que hacer nada: Google lo lee solo cuando visita la tienda publicada. Para verlo antes, pegá la dirección de una ficha en [la prueba de resultados enriquecidos](https://search.google.com/test/rich-results). Para que Google la visite antes, sumá la tienda a [Search Console](https://search.google.com/search-console) y cargá `https://<tu dominio>/sitemap.xml`.
+
+**Catálogo para Instagram y Facebook.** En `https://<tu dominio>/catalogo.xml` está la lista de todas las prendas (una fila por color y talle) con foto, precio y stock, en el formato que piden Meta y Google. Se actualiza sola cuando cambiás algo en el admin.
+
+1. En business.facebook.com → Commerce Manager → Agregar catálogo → Comercio electrónico → Subir información del producto → Feed de datos → "Usar una URL".
+2. Pegá `https://<tu dominio>/catalogo.xml`, moneda UYU, y elegí que se actualice todos los días.
+3. Para etiquetar productos en Instagram: en Commerce Manager conectá la cuenta de Instagram `@byronbay.uy` y pedí la aprobación (Meta la revisa unos días). Meta habilita las etiquetas según el país; si todavía no está para Uruguay, el catálogo igual sirve para los anuncios de catálogo de Instagram y Facebook, que muestran a cada persona las prendas que miró.
+4. Opcional: el mismo enlace sirve para Google Merchant Center (Productos → Agregar productos → Feed programado), para salir en la pestaña Shopping de Google.
+
 ## Panel de admin
 
 Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
