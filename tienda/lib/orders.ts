@@ -44,7 +44,7 @@ export type Order = {
   paid_at: string | null;
   shipped_at: string | null;
   tracking_code: string | null;
-  order_items: { product_name: string; color_name: string; size: string; unit_price: number; qty: number }[];
+  order_items: { variant_id: string; product_name: string; color_name: string; size: string; unit_price: number; qty: number }[];
 };
 
 /** Problema con el carrito: precio o stock cambiaron, o algo ya no existe. */
@@ -169,7 +169,7 @@ export async function getOrder(id: string): Promise<Order | null> {
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(
-      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, order_items (product_name, color_name, size, unit_price, qty)',
+      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, order_items (variant_id, product_name, color_name, size, unit_price, qty)',
     )
     .eq('id', id)
     .maybeSingle();

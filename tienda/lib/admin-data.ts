@@ -50,7 +50,7 @@ export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(
-      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, notes, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, mp_payment_id, order_items (product_name, color_name, size, unit_price, qty)',
+      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, notes, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, mp_payment_id, order_items (variant_id, product_name, color_name, size, unit_price, qty)',
     )
     .eq('id', id)
     .maybeSingle();

@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ProductCard from '@/components/ProductCard';
 import ProductDetail from '@/components/ProductDetail';
+import ProductReviews from '@/components/ProductReviews';
 import { relatedCards, type Product } from '@/lib/catalog';
 import { getProduct, getProducts } from '@/lib/products';
+import { getProductReviews } from '@/lib/reviews';
 
 type Params = Promise<{ slug: string }>;
 type SearchParams = Promise<{ color?: string }>;
@@ -60,10 +62,17 @@ async function ProductContent({ params, searchParams }: { params: Params; search
 async function WithColor({ product, searchParams }: { product: Product; searchParams: SearchParams }) {
   const { color } = await searchParams;
   const initialColor = product.colors.find((c) => c.slug === color)?.slug ?? product.colors[0].slug;
-  const related = relatedCards(await getProducts(), product, initialColor);
+  const [products, reviews] = await Promise.all([getProducts(), getProductReviews(product.slug)]);
+  const related = relatedCards(products, product, initialColor);
   return (
     <>
-      <ProductDetail key={product.slug} product={product} initialColor={initialColor} />
+      <ProductDetail
+        key={product.slug}
+        product={product}
+        initialColor={initialColor}
+        rating={reviews.count ? { average: reviews.average, count: reviews.count } : undefined}
+      />
+      <ProductReviews data={reviews} />
       {related.length > 0 && (
         <section className="collection related" aria-labelledby="related-title">
           <h2 className="h2" id="related-title">

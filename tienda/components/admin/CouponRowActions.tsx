@@ -14,7 +14,7 @@ export default function CouponRowActions({ code, active }: { code: string; activ
         {active ? 'Pausar' : 'Activar'}
       </button>
       <ConfirmButton label="Borrar" confirmLabel="Sí, borrar" pending={removing} onConfirm={() => startTransition(() => remove())} />
-      <ActionMessage state={toggleState.error ? toggleState : deleteState} />
+      <ActionMessage state={deleteState.ok || deleteState.error ? deleteState : toggleState} />
     </div>
   );
 }

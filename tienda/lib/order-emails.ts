@@ -65,7 +65,7 @@ export function orderEmail(order: Order, kind: OrderEmailKind) {
               ? `${first}, tu pedido ${label} ya está listo para retirar.`
               : `${first}, tu pedido ${label} ya salió. ${SHIPPING[order.shipping_method]?.detail ?? ''}`.trim(),
             ...(order.tracking_code ? [`Número de seguimiento: ${order.tracking_code}`] : []),
-            '¡Que lo disfrutes! Si querés, subí una foto y etiquetanos.',
+            '¡Que lo disfrutes! Cuando lo tengas, contanos qué te pareció desde "Ver mi pedido": tu reseña (y una foto, si querés) ayuda a otros a elegir talle.',
           ],
           button,
         }),
