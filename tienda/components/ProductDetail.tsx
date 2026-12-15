@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
+import StockAlert from './StockAlert';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
@@ -115,6 +116,7 @@ export default function ProductDetail({
         <button type="button" className="btn btn--dark btn--block" onClick={addToCart}>
           Agregar al carrito
         </button>
+        <StockAlert key={color.slug} product={product} color={color} />
 
         <p className="pdp__desc">{product.description}</p>
 

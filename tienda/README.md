@@ -39,7 +39,7 @@ El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a
 Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-example.ts`. Para usar la base de datos:
 
 1. Creá un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo), `supabase/migrations/0002_arrepentimientos.sql` y `supabase/migrations/0003_cupones.sql`. Si ya corriste las anteriores, corré solo las nuevas, en orden.
+2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo), `supabase/migrations/0002_arrepentimientos.sql` `supabase/migrations/0003_cupones.sql` y `supabase/migrations/0004_aviso_stock.sql`. Si ya corriste las anteriores, corré solo las nuevas, en orden.
 3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
 4. Reiniciá `npm run dev`.
 
@@ -53,6 +53,19 @@ El cliente completa sus datos y elige envío a Montevideo, al interior o retiro.
 
 Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
 
+## Mails a clientes
+
+La tienda manda mails con [Resend](https://resend.com) (gratis hasta 3.000 por mes). Para activarlos:
+
+1. Creá una cuenta en resend.com.
+2. En **Domains**, agregá el dominio de la tienda y cargá los registros DNS que te muestra (donde compraste el dominio). Esperá a que diga "Verified".
+3. En **API Keys**, creá una clave.
+4. En `.env.local` (y en Vercel al publicar) completá `RESEND_API_KEY`, `EMAIL_FROM` (ej. `Byron Bay <pedidos@tudominio.uy>`) y, si querés, `EMAIL_REPLY_TO` con el mail donde querés recibir las respuestas.
+
+Sin esto la tienda funciona igual: los mails no salen y se ven en la consola de `npm run dev`.
+
+Mails que manda hoy: **volvió el stock** (a quien lo pidió en la ficha de un talle agotado).
+
 ## Panel de admin
 
 Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
@@ -62,6 +75,7 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 car
 - **Nuevo producto:** se crea oculto; se le agregan colores (nombre, tono y foto) y se marca visible. Las fotos se achican en el navegador y se guardan en Supabase Storage, en el bucket `productos`, que se crea solo la primera vez.
 - **Quitar:** un color o un producto se puede quitar si nunca se vendió. Si ya tiene pedidos, se oculta (producto) o se deja con stock 0 (color).
 - **Cupones:** código, porcentaje o monto fijo, y opcionalmente compra mínima, cantidad de usos, fecha de vencimiento y "solo primera compra". Se pueden pausar o borrar. El cliente lo escribe en el checkout; el descuento se aplica sobre las prendas (sin envío) y se recalcula en el servidor. Los usos se cuentan cuando el pedido se paga.
+- **Aviso de stock:** en la tabla de stock se ve cuántas personas esperan cada talle agotado. Al cargar stock en un talle que estaba en 0, les llega un mail a todos.
 - La sesión dura 14 días. Cambiar la contraseña cierra todas las sesiones.
 
 ## Dónde se cambia cada cosa
