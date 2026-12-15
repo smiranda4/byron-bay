@@ -28,17 +28,33 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 
 El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a recargar la página.
 
+## Conectar Supabase (productos, stock y pedidos)
+
+Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-example.ts`. Para usar la base de datos:
+
+1. Creá un proyecto en [supabase.com](https://supabase.com).
+2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql` y después `supabase/seed.sql` (carga los productos de ejemplo).
+3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
+4. Reiniciá `npm run dev`.
+
+Los precios y el stock se cambian en **Table Editor** (`products` y `variants`). La tienda los toma en hasta un minuto.
+
+El stock se descuenta recién cuando un pago se aprueba, con la función `confirm_order_paid`: descuenta todo el pedido junto, no lo hace dos veces si Mercado Pago avisa dos veces, y si un talle ya no alcanza no descuenta nada.
+
 ## Dónde se cambia cada cosa
 
-- **Productos, precios, stock y medidas:** `lib/catalog.ts`. Los precios y el stock son de ejemplo; desde la etapa 4 se cargan en el panel de admin.
+- **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.
+- **Medidas de talles:** `lib/catalog.ts`.
 - **WhatsApp e Instagram:** `lib/site.ts`. Sin número de WhatsApp, los botones abren Instagram.
 - **Estilos:** `app/globals.css` (colores y fuentes arriba de todo, en `:root`).
 - **Fotos:** `public/img/`.
 
 ## Etapas
 
-1. Base, catálogo, ficha de producto y carrito (esta).
-2. Supabase y usuarios.
-3. Checkout y pagos con Mercado Pago.
-4. Panel de admin.
-5. Páginas legales, contacto, redes y SEO.
+1. Base, catálogo, ficha de producto y carrito.
+2. Productos, stock y pedidos en Supabase (esta).
+3. Checkout sin cuenta, con envío o retiro.
+4. Pagos con Mercado Pago.
+5. Panel de admin.
+6. Marca: fotos, testimonios, páginas legales, contacto y SEO.
+7. Cuentas de usuario.

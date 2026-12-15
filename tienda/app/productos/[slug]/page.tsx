@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ProductDetail from '@/components/ProductDetail';
-import { getProduct, getProducts, type Product } from '@/lib/catalog';
+import type { Product } from '@/lib/catalog';
+import { getProduct, getProducts } from '@/lib/products';
 
 type Params = Promise<{ slug: string }>;
 type SearchParams = Promise<{ color?: string }>;
