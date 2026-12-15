@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
+import FavoriteButton from './FavoriteButton';
 import Stars from './Stars';
 import StockAlert from './StockAlert';
 import TrackEvent from './TrackEvent';
@@ -83,7 +84,10 @@ export default function ProductDetail({
       </div>
       <div className="pdp__info">
         <p className="eyebrow">Colección 01 · Oversize unisex</p>
-        <h1 className="pdp__title">{product.name}</h1>
+        <div className="pdp__title-row">
+          <h1 className="pdp__title">{product.name}</h1>
+          <FavoriteButton productSlug={product.slug} colorSlug={color.slug} name={`${product.name} ${color.name}`} className="pdp__fav" />
+        </div>
         <p className="pdp__price">{formatPrice(product.price)}</p>
         {rating && (
           <a href="#reviews-title" className="pdp__rating">

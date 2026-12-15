@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import FavoriteButton from './FavoriteButton';
 import Swatches from './Swatches';
 import { formatPrice } from '@/lib/format';
 import { SIZES, totalStock, type Product } from '@/lib/catalog';
@@ -25,7 +26,7 @@ export default function ProductCard({
   const href = `/productos/${product.slug}?color=${color.slug}`;
 
   return (
-    <article className="product">
+    <article className="product product--fav">
       <Link href={href} className="product__media">
         <Image
           src={color.image}
@@ -40,6 +41,7 @@ export default function ProductCard({
           product.badge && <span className="product__badge">{product.badge}</span>
         )}
       </Link>
+      <FavoriteButton productSlug={product.slug} colorSlug={color.slug} name={`${product.name} ${color.name}`} className="product__fav" />
       <div className="product__info">
         <Link href={href} className="product__name">
           <strong>{product.name}</strong>
