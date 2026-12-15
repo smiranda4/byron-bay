@@ -26,6 +26,7 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searchInput = useRef<HTMLInputElement>(null);
+  const findInput = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const { items } = useCart();
@@ -61,6 +62,10 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
+  function isDesktop() {
+    return window.matchMedia('(min-width: 900px)').matches;
+  }
+
   // En escritorio abre al pasar el mouse y espera un poco antes de cerrar,
   // así no se cierra si el mouse se sale un segundo camino al panel.
   function hoverShop(open: boolean) {
@@ -78,8 +83,11 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
 
   function search(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const q = searchInput.current?.value.trim() ?? '';
+    const form = e.currentTarget;
+    const q = String(new FormData(form).get('q') ?? '').trim();
     router.push(q ? `/productos?q=${encodeURIComponent(q)}` : '/productos');
+    form.reset();
+    (document.activeElement as HTMLElement | null)?.blur();
     closeAll();
   }
 
@@ -182,26 +190,40 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
           Byron Bay
         </Link>
         <div className="nav__actions">
-          <button
-            type="button"
-            className="nav__icon"
-            aria-label="Buscar"
-            aria-expanded={searchOpen}
-            aria-controls="nav-search"
-            onClick={() => {
-              setSearchOpen((o) => !o);
-              setShopOpen(false);
-              setMenuOpen(false);
-            }}
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-            <span className="nav__action-desktop" aria-hidden="true">
-              Buscar
-            </span>
-          </button>
+          {/* En escritorio el campo se despliega hacia la izquierda al pasar el mouse por la lupa. */}
+          <form className="nav-find" role="search" onSubmit={search}>
+            <label className="visually-hidden" htmlFor="nav-find-q">
+              Buscar productos
+            </label>
+            <input ref={findInput} id="nav-find-q" name="q" type="search" placeholder="Buscar" autoComplete="off" />
+            <button
+              type="submit"
+              className="nav__icon"
+              aria-label="Buscar"
+              aria-expanded={searchOpen}
+              aria-controls="nav-search"
+              onClick={(e) => {
+                if (isDesktop()) {
+                  // Con el campo vacío la lupa solo lo enfoca.
+                  if (!findInput.current?.value.trim()) {
+                    e.preventDefault();
+                    findInput.current?.focus();
+                  }
+                  return;
+                }
+                // En el celular abre la barra de búsqueda debajo del header.
+                e.preventDefault();
+                setSearchOpen((o) => !o);
+                setShopOpen(false);
+                setMenuOpen(false);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+          </form>
           <Link href="/favoritos" aria-label={`Favoritos, ${favCount} guardados`} className="nav__icon nav__tip" data-tip="Favoritos">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path
