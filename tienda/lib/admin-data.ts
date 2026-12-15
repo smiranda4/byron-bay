@@ -1,6 +1,7 @@
 import 'server-only';
 import { SIZES, type ProductType } from './catalog';
 import type { Order } from './orders';
+import { waitingByVariant } from './stock-alerts';
 import { deletePhoto, uploadPhoto } from './storage';
 import { supabaseAdmin } from './supabase';
 
@@ -92,7 +93,7 @@ export type AdminProduct = {
   price: number;
   badge: string | null;
   active: boolean;
-  colors: { slug: string; name: string; hex: string; image: string; variants: { id: string; size: string; stock: number }[] }[];
+  colors: { slug: string; name: string; hex: string; image: string; variants: { id: string; size: string; stock: number; waiting: number }[] }[];
 };
 
 export async function listAdminProducts(): Promise<AdminProduct[]> {
@@ -101,12 +102,18 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     .select('slug, type, name, short_name, description, price, badge, active, position, product_colors (slug, name, hex, image, position, variants (id, size, stock))')
     .order('position');
   if (error) throw new Error(`No se pudieron leer los productos: ${error.message}`);
-  type Row = Omit<AdminProduct, 'colors'> & { product_colors: (AdminProduct['colors'][number] & { position: number })[] };
+  const waiting = await waitingByVariant();
+  type Row = Omit<AdminProduct, 'colors'> & {
+    product_colors: (Omit<AdminProduct['colors'][number], 'variants'> & { position: number; variants: { id: string; size: string; stock: number }[] })[];
+  };
   return (data as Row[]).map(({ product_colors, ...p }) => ({
     ...p,
     colors: [...product_colors]
       .sort((a, b) => a.position - b.position)
-      .map((c) => ({ ...c, variants: [...c.variants].sort((a, b) => sizeIndex(a.size) - sizeIndex(b.size)) })),
+      .map((c) => ({
+        ...c,
+        variants: [...c.variants].sort((a, b) => sizeIndex(a.size) - sizeIndex(b.size)).map((v) => ({ ...v, waiting: waiting.get(v.id) ?? 0 })),
+      })),
   }));
 }
 

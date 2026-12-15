@@ -18,6 +18,7 @@ import {
 import type { ProductType } from '@/lib/catalog';
 import { CODE_RE, createCoupon, deleteCoupon, normalizeCode, setCouponActive } from '@/lib/coupons';
 import { formText as text } from '@/lib/form';
+import { notifyRestocked } from '@/lib/stock-alerts';
 import { checkPhoto } from '@/lib/storage';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
 
@@ -103,7 +104,15 @@ export async function productAction(slug: string, _prev: FormState, formData: Fo
     stock,
   );
   await refreshCatalog();
-  return { ok: 'Guardado. La tienda lo muestra en unos segundos.' };
+  const restocked = product.colors.flatMap((c) => c.variants).filter((v) => v.stock === 0 && stock.some((n) => n.id === v.id && n.stock > 0));
+  const { sent, pending } = await notifyRestocked(restocked.map((v) => v.id));
+  const people = (n: number) => (n === 1 ? '1 persona' : `${n} personas`);
+  return {
+    ok:
+      'Guardado. La tienda lo muestra en unos segundos.' +
+      (sent ? ` Avisamos por mail a ${people(sent)} que esperaba${sent === 1 ? '' : 'n'} ese talle.` : '') +
+      (pending ? ` Hay ${people(pending)} esperando ese talle, pero los mails todavía no están configurados (ver README).` : ''),
+  };
 }
 
 export async function createProductAction(_prev: FormState, formData: FormData): Promise<FormState> {

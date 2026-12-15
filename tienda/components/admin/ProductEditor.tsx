@@ -78,6 +78,11 @@ export default function ProductEditor({ product }: { product: AdminProduct }) {
                         aria-label={`Stock ${c.name} talle ${v.size}`}
                         className={v.stock === 0 ? 'is-zero' : undefined}
                       />
+                      {v.waiting > 0 && (
+                        <span className="admin__waiting">
+                          {v.waiting} {v.waiting === 1 ? 'espera' : 'esperan'} aviso
+                        </span>
+                      )}
                     </td>
                   ))}
                 </tr>
