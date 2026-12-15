@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useActionState, useRef, useState, useTransition } from 'react';
 import { applyCoupon, placeOrder, type CheckoutState } from '@/app/checkout/actions';
+import TrackEvent from './TrackEvent';
 import { cartSubtotal, useCart, type CartItem } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { DEPARTAMENTOS, SHIPPING, SHIPPING_METHODS, shippingCost, type ShippingMethod } from '@/lib/shipping';
@@ -62,6 +63,11 @@ export default function CheckoutForm() {
 
   return (
     <form ref={formRef} action={action} className="cart-page__grid checkout" noValidate>
+      <TrackEvent
+        event="begin_checkout"
+        items={items.map((i) => ({ id: i.productSlug, name: i.name, variant: `${i.colorName} ${i.size}`, price: i.price, qty: i.qty }))}
+        value={subtotal}
+      />
       <div className="checkout__fields">
         <input type="hidden" name="lines" value={JSON.stringify(items.map((i) => ({ id: i.id, qty: i.qty })))} />
         <input type="hidden" name="coupon" value={coupon?.code ?? ''} />

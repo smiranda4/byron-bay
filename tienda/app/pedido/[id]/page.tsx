@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ClearCart from '@/components/ClearCart';
 import ReviewForm from '@/components/ReviewForm';
+import TrackEvent from '@/components/TrackEvent';
 import { formatPrice } from '@/lib/format';
 import { getOrder, type Order } from '@/lib/orders';
-import { reviewableProducts } from '@/lib/reviews';
+import { productSlugOf, reviewableProducts } from '@/lib/reviews';
 import { orderLabel, SHIPPING } from '@/lib/shipping';
 import { whatsappUrl } from '@/lib/site';
 
@@ -38,6 +39,15 @@ async function OrderDetail({ params }: { params: Params }) {
   return (
     <>
       <ClearCart />
+      {order.status !== 'cancelado' && (
+        <TrackEvent
+          event="purchase"
+          once={order.id}
+          transactionId={label}
+          value={order.total}
+          items={order.order_items.map((i) => ({ id: productSlugOf(i.variant_id), name: i.product_name, variant: `${i.color_name} ${i.size}`, price: i.unit_price, qty: i.qty }))}
+        />
+      )}
       <div className="order__head">
         <p className="eyebrow">Pedido {label}</p>
         <h1 className="h2">¡Gracias, {firstName}!</h1>
