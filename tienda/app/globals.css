@@ -179,7 +179,26 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
   .nav__tip:hover::after, .nav__tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 }
 
-/* Barra de búsqueda que baja del header */
+/* Buscar en escritorio: la lupa sola; al pasar el mouse se despliega el campo. */
+.nav-find { display: flex; align-items: center; }
+.nav-find input {
+  width: 0;
+  padding: 6px 0;
+  margin-right: 0;
+  font: inherit;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--negro);
+  outline: none;
+  opacity: 0;
+  transition: width .25s ease, opacity .2s ease, margin .25s ease;
+}
+.nav-find input::placeholder { color: var(--texto-meta); }
+.nav-find input::-webkit-search-cancel-button { display: none; }
+.nav-find:hover input, .nav-find:focus-within input, .nav-find input:not(:placeholder-shown) { width: 190px; opacity: 1; margin-right: 10px; }
+
+/* Barra de búsqueda que baja del header (celular) */
 .nav-search {
   position: absolute;
   top: 100%;
@@ -194,6 +213,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
   box-shadow: 0 18px 30px -24px rgba(22, 20, 18, .45);
 }
 .nav-search[hidden] { display: none; }
+@media (min-width: 900px) { .nav-search { display: none; } }
 .nav-search svg { flex: none; }
 .nav-search input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 8px 0; background: transparent; border: 0; border-bottom: 1.5px solid var(--negro); outline: none; }
 .nav-search input::placeholder { color: var(--piedra); }
@@ -469,6 +489,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
   .nav-search { padding: 12px var(--gutter); gap: 10px; }
   .nav-search input { font-size: 16px; }
   .nav-search__go { display: none; }
+  .nav-find input { display: none; }
   .nav__logo { font-size: 30px; }
   .nav__actions { font-size: 13px; font-weight: 600; }
   .nav__action-desktop { display: none; }
