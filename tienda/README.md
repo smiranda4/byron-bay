@@ -24,6 +24,8 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 | `/productos` | Catálogo con filtros (`?tipo=buzo`, `?tipo=canguro`) y búsqueda (`?q=`) |
 | `/productos/[slug]` | Ficha de producto: color, talle, stock, agregar al carrito (`?color=` elige el color) |
 | `/carrito` | Carrito completo |
+| `/checkout` | Finalizar compra: datos, envío o retiro |
+| `/pedido/[id]` | Confirmación del pedido |
 | `/talles` | Guía de talles |
 
 El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a recargar la página.
@@ -41,10 +43,17 @@ Los precios y el stock se cambian en **Table Editor** (`products` y `variants`).
 
 El stock se descuenta recién cuando un pago se aprueba, con la función `confirm_order_paid`: descuenta todo el pedido junto, no lo hace dos veces si Mercado Pago avisa dos veces, y si un talle ya no alcanza no descuenta nada.
 
+## Checkout
+
+El cliente completa sus datos y elige envío a Montevideo, al interior o retiro. El servidor vuelve a leer precios y stock de Supabase (no confía en lo que manda el navegador) y guarda el pedido como **pendiente**. Hasta que esté Mercado Pago, la confirmación le dice al cliente que le escribimos por WhatsApp para coordinar el pago. Los pedidos se ven en la tabla `orders` de Supabase.
+
+Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
+
 ## Dónde se cambia cada cosa
 
 - **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.
 - **Medidas de talles:** `lib/catalog.ts`.
+- **Costos y formas de envío:** `lib/shipping.ts` (los de ahora son de ejemplo).
 - **WhatsApp e Instagram:** `lib/site.ts`. Sin número de WhatsApp, los botones abren Instagram.
 - **Estilos:** `app/globals.css` (colores y fuentes arriba de todo, en `:root`).
 - **Fotos:** `public/img/`.
@@ -52,8 +61,8 @@ El stock se descuenta recién cuando un pago se aprueba, con la función `confir
 ## Etapas
 
 1. Base, catálogo, ficha de producto y carrito.
-2. Productos, stock y pedidos en Supabase (esta).
-3. Checkout sin cuenta, con envío o retiro.
+2. Productos, stock y pedidos en Supabase.
+3. Checkout sin cuenta, con envío o retiro (esta).
 4. Pagos con Mercado Pago.
 5. Panel de admin.
 6. Marca: fotos, testimonios, páginas legales, contacto y SEO.
