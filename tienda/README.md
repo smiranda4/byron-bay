@@ -27,7 +27,10 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 | `/checkout` | Finalizar compra: datos, envío o retiro |
 | `/pedido/[id]` | Confirmación del pedido |
 | `/talles` | Guía de talles |
-| `/admin` | Panel de admin: pedidos y productos (con contraseña) |
+| `/cambios-y-devoluciones` | Cambios, devoluciones y arrepentimiento |
+| `/privacidad` | Política de privacidad (Ley 18.331) |
+| `/arrepentimiento` | Botón de arrepentimiento (obligatorio desde el 1/1/2027) |
+| `/admin` | Panel de admin: pedidos, productos y arrepentimientos (con contraseña) |
 
 El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a recargar la página.
 
@@ -36,7 +39,7 @@ El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a
 Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-example.ts`. Para usar la base de datos:
 
 1. Creá un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql` y después `supabase/seed.sql` (carga los productos de ejemplo).
+2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo) y `supabase/migrations/0002_arrepentimientos.sql`.
 3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
 4. Reiniciá `npm run dev`.
 
@@ -65,6 +68,8 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 car
 - **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.
 - **Medidas de talles:** `lib/catalog.ts`.
 - **Costos y formas de envío:** `lib/shipping.ts` (los de ahora son de ejemplo).
+- **Datos del comercio (razón social, RUT, domicilio, email) y testimonios:** `lib/site.ts`. Lo que dice "COMPLETAR" se ve resaltado en amarillo en la web.
+- **Vista previa al compartir:** `app/opengraph-image.jpg` (1200 × 630). Al publicar, `NEXT_PUBLIC_SITE_URL` con el dominio (en Vercel se completa solo).
 - **WhatsApp e Instagram:** `lib/site.ts`. Sin número de WhatsApp, los botones abren Instagram.
 - **Estilos:** `app/globals.css` (colores y fuentes arriba de todo, en `:root`).
 - **Fotos:** `public/img/`.
@@ -75,6 +80,6 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 car
 2. Productos, stock y pedidos en Supabase.
 3. Checkout sin cuenta, con envío o retiro.
 4. Pagos con Mercado Pago.
-5. Panel de admin (esta).
-6. Marca: fotos, testimonios, páginas legales, contacto y SEO.
+5. Panel de admin.
+6. Marca: páginas legales, botón de arrepentimiento, testimonios, vista previa al compartir y SEO (esta).
 7. Cuentas de usuario.

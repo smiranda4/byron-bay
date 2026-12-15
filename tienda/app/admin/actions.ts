@@ -17,6 +17,7 @@ import {
 } from '@/lib/admin-data';
 import type { ProductType } from '@/lib/catalog';
 import { checkPhoto } from '@/lib/storage';
+import { markWithdrawalHandled } from '@/lib/withdrawals';
 
 /** El catálogo cambió: la tienda se actualiza en la próxima visita a cada página. */
 async function refreshCatalog(removedSlug?: string) {
@@ -162,4 +163,11 @@ export async function deleteProductAction(slug: string): Promise<FormState> {
     return { error: 'Este producto ya tiene pedidos, así que no se puede borrar. Desmarcá "Visible en la tienda" para ocultarlo.' };
   await refreshCatalog(slug);
   return { ok: 'Producto quitado.' };
+}
+
+export async function withdrawalHandledAction(id: string): Promise<FormState> {
+  await requireAdmin();
+  await markWithdrawalHandled(id);
+  revalidatePath('/admin/arrepentimientos');
+  return { ok: 'Listo.' };
 }

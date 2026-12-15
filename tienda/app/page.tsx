@@ -3,7 +3,7 @@ import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import SizeGuide from '@/components/SizeGuide';
 import { getProducts } from '@/lib/products';
-import { SITE, whatsappUrl } from '@/lib/site';
+import { SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 
 // Las cuatro tarjetas de la portada, como en el diseño.
 const FEATURED = [
@@ -121,13 +121,15 @@ export default async function Home() {
       </section>
 
       <section className="reviews">
-        <figure className="reviews__quote">
-          <figcaption className="eyebrow">Lo que dicen</figcaption>
-          <blockquote>
-            “Muy buena calidad, cómodo. Se nota que es un producto de buena calidad y llegó todo impecable.”
-          </blockquote>
-          <p className="reviews__author">— Cliente Byron Bay</p>
-        </figure>
+        <div className="reviews__list">
+          <p className="eyebrow">Lo que dicen</p>
+          {TESTIMONIALS.slice(0, 3).map((t) => (
+            <figure key={t.quote} className="reviews__quote">
+              <blockquote>“{t.quote}”</blockquote>
+              <figcaption className="reviews__author">— {t.author}</figcaption>
+            </figure>
+          ))}
+        </div>
         <div className="ig">
           {IG_POSTS.map((post) => (
             <a key={post.src} className="ig__tile" href={SITE.instagram} target="_blank" rel="noopener">
