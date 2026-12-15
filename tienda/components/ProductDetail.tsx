@@ -6,6 +6,8 @@ import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
 import Stars from './Stars';
 import StockAlert from './StockAlert';
+import TrackEvent from './TrackEvent';
+import { track } from '@/lib/analytics';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
@@ -50,6 +52,10 @@ export default function ProductDetail({
       setError('Ya tenés en el carrito todo el stock de este talle.');
       return;
     }
+    track('add_to_cart', {
+      items: [{ id: product.slug, name: product.name, variant: `${color.name} ${size}`, price: product.price, qty: 1 }],
+      value: product.price,
+    });
     cart.add({
       id: variantId(product, color, size),
       productSlug: product.slug,
@@ -65,6 +71,9 @@ export default function ProductDetail({
 
   return (
     <div className="pdp">
+      {!loading && (
+        <TrackEvent event="view_item" items={[{ id: product.slug, name: product.name, variant: color.name, price: product.price, qty: 1 }]} value={product.price} />
+      )}
       <div className="pdp__media">
         {loading ? (
           <div className="skeleton" style={{ position: 'absolute', inset: 0 }} />

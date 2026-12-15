@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Archivo, DM_Mono, Mr_Dafoe } from 'next/font/google';
+import Analytics from '@/components/Analytics';
 import Header from '@/components/Header';
 import { Suspense } from 'react';
 import Footer from '@/components/Footer';
@@ -42,6 +43,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Lee la URL: en rutas sin páginas pregeneradas (/pedido/[id]) va dentro de Suspense. */}
         <Suspense fallback={null}>
           <WhatsAppButton />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Analytics />
         </Suspense>
       </body>
     </html>

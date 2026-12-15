@@ -71,6 +71,16 @@ Mails que manda:
 - **Pedido nuevo**: a vos, si completás `ADMIN_EMAIL`.
 - **Volvió el stock**: a quien lo pidió en la ficha de un talle agotado.
 
+## Google Analytics y píxel de Meta
+
+Sirven para ver cuánta gente entra, qué mira y de qué anuncio de Instagram viene cada venta. Se cargan solo si el cliente acepta el aviso de cookies (Ley 18.331), y el admin no se mide.
+
+1. **Google Analytics:** en analytics.google.com creá una propiedad para la tienda y un flujo de datos web. Copiá el "ID de medición" (empieza con `G-`) en `NEXT_PUBLIC_GA_ID`.
+2. **Píxel de Meta:** en business.facebook.com → Administrador de eventos → Conectar orígenes de datos → Web, creá el píxel. Copiá su número en `NEXT_PUBLIC_META_PIXEL_ID`.
+3. Ponelos en `.env.local` y en Vercel, y volvé a compilar (estas variables se leen al compilar).
+
+Eventos que se mandan a los dos: página vista, producto visto, agregado al carrito, inicio de compra y compra (con el número de pedido, una sola vez por pedido).
+
 ## Panel de admin
 
 Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.

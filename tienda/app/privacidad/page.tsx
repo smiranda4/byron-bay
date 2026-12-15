@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import CookieChoice from '@/components/CookieChoice';
 import Pending from '@/components/Pending';
 import { BUSINESS } from '@/lib/site';
 
@@ -20,9 +21,14 @@ export default function PrivacyPage() {
           los pagos los procesa Mercado Pago.
         </p>
         <p>
-          El carrito queda guardado solo en tu navegador, para que no se pierda si recargás la página. No usamos cookies de publicidad
-          ni de seguimiento.
+          El carrito queda guardado solo en tu navegador, para que no se pierda si recargás la página.
         </p>
+        <p>
+          Si lo aceptás en el aviso de cookies, usamos Google Analytics y el píxel de Meta (Facebook e Instagram) para saber cuántas
+          personas visitan la tienda, qué productos miran y de qué anuncio vienen. Esos servicios guardan cookies en tu navegador y
+          reciben datos de tu visita, pero no tu nombre, email ni dirección. Si no aceptás, no se cargan.
+        </p>
+        <CookieChoice />
       </section>
 
       <section>
