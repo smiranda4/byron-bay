@@ -89,6 +89,12 @@ async function OrderDetail({ params }: { params: Params }) {
             <span>Subtotal</span>
             <span>{formatPrice(order.subtotal)}</span>
           </div>
+          {order.discount > 0 && (
+            <div className="cart-summary__row checkout__discount">
+              <span>Cupón {order.coupon_code}</span>
+              <span>−{formatPrice(order.discount)}</span>
+            </div>
+          )}
           <div className="cart-summary__row">
             <span>Envío</span>
             <span>{order.shipping_cost ? formatPrice(order.shipping_cost) : 'Gratis'}</span>

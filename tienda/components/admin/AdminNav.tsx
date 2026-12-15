@@ -1,24 +1,30 @@
 import Link from 'next/link';
 import { logoutAction } from '@/app/admin/actions';
 
-export default function AdminNav({ current }: { current: 'pedidos' | 'productos' | 'arrepentimientos' }) {
+const TABS = [
+  { key: 'pedidos', label: 'Pedidos' },
+  { key: 'productos', label: 'Productos' },
+  { key: 'cupones', label: 'Cupones' },
+  { key: 'arrepentimientos', label: 'Arrepentimientos' },
+] as const;
+
+export type AdminTab = (typeof TABS)[number]['key'];
+
+export default function AdminNav({ current }: { current: AdminTab }) {
   return (
     <nav className="admin__nav" aria-label="Panel de admin">
       <p className="eyebrow">Panel de admin</p>
       <div className="tabs">
-        <Link href="/admin/pedidos" className={`tab${current === 'pedidos' ? ' is-active' : ''}`} aria-current={current === 'pedidos' ? 'page' : undefined}>
-          Pedidos
-        </Link>
-        <Link href="/admin/productos" className={`tab${current === 'productos' ? ' is-active' : ''}`} aria-current={current === 'productos' ? 'page' : undefined}>
-          Productos
-        </Link>
-        <Link
-          href="/admin/arrepentimientos"
-          className={`tab${current === 'arrepentimientos' ? ' is-active' : ''}`}
-          aria-current={current === 'arrepentimientos' ? 'page' : undefined}
-        >
-          Arrepentimientos
-        </Link>
+        {TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={`/admin/${t.key}`}
+            className={`tab${current === t.key ? ' is-active' : ''}`}
+            aria-current={current === t.key ? 'page' : undefined}
+          >
+            {t.label}
+          </Link>
+        ))}
       </div>
       <form action={logoutAction}>
         <button type="submit" className="link-button">

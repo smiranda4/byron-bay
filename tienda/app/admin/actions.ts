@@ -16,6 +16,7 @@ import {
   updateProduct,
 } from '@/lib/admin-data';
 import type { ProductType } from '@/lib/catalog';
+import { CODE_RE, createCoupon, deleteCoupon, normalizeCode, setCouponActive } from '@/lib/coupons';
 import { formText as text } from '@/lib/form';
 import { checkPhoto } from '@/lib/storage';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
@@ -166,4 +167,49 @@ export async function withdrawalHandledAction(id: string): Promise<FormState> {
   await markWithdrawalHandled(id);
   revalidatePath('/admin/arrepentimientos');
   return { ok: 'Listo.' };
+}
+
+export async function createCouponAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const code = normalizeCode(text(formData, 'code', 40));
+  if (!CODE_RE.test(code)) return { error: 'El código va de 3 a 30 letras o números, sin espacios.' };
+  const kind = formData.get('kind');
+  if (kind !== 'porcentaje' && kind !== 'monto') return { error: 'Elegí el tipo de descuento.' };
+  const value = Number(formData.get('value'));
+  if (!Number.isInteger(value) || value <= 0 || (kind === 'porcentaje' && value > 100) || value > 1_000_000)
+    return { error: kind === 'porcentaje' ? 'El porcentaje va de 1 a 100.' : 'El monto tiene que ser un número entero mayor que 0.' };
+  const min = Number(formData.get('min_subtotal') || 0);
+  if (!Number.isInteger(min) || min < 0) return { error: 'La compra mínima tiene que ser 0 o más.' };
+  const maxRaw = text(formData, 'max_uses', 10);
+  const maxUses = maxRaw ? Number(maxRaw) : null;
+  if (maxUses !== null && !(Number.isInteger(maxUses) && maxUses > 0)) return { error: 'Los usos tienen que ser un número mayor que 0, o dejalo vacío.' };
+  const expires = text(formData, 'expires_on', 10) || null;
+  if (expires && !/^\d{4}-\d{2}-\d{2}$/.test(expires)) return { error: 'Revisá la fecha de vencimiento.' };
+
+  const result = await createCoupon({
+    code,
+    kind,
+    value,
+    min_subtotal: min,
+    max_uses: maxUses,
+    first_purchase: formData.get('first_purchase') === 'on',
+    expires_on: expires,
+  });
+  if (result === 'repetido') return { error: `Ya existe el cupón ${code}.` };
+  revalidatePath('/admin/cupones');
+  return { ok: `Creado ${code}. Ya se puede usar en la tienda.` };
+}
+
+export async function couponActiveAction(code: string, active: boolean): Promise<FormState> {
+  await requireAdmin();
+  await setCouponActive(code, active);
+  revalidatePath('/admin/cupones');
+  return { ok: active ? 'Activado.' : 'Pausado.' };
+}
+
+export async function deleteCouponAction(code: string): Promise<FormState> {
+  await requireAdmin();
+  await deleteCoupon(code);
+  revalidatePath('/admin/cupones');
+  return { ok: 'Cupón borrado.' };
 }
