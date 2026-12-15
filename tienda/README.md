@@ -73,8 +73,9 @@ Mails que manda:
 
 ## Panel de admin
 
-Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
+Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
 
+- **Resumen:** ventas del mes (y comparación con el anterior), pedidos pagados, ticket promedio, pedidos sin pagar, ventas de los últimos 30 días, los 5 más vendidos y los talles con stock bajo.
 - **Pedidos:** lista por estado (sin pagar, pagado, enviado, cancelado) y detalle con los datos del cliente y un botón para escribirle por WhatsApp. Cuando te pagan por transferencia o en efectivo, "Marcar como pagado" descuenta el stock; después, "Marcar como enviado". Un pedido sin pagar se puede cancelar.
 - **Productos:** precio, nombre, descripción, etiqueta (por ejemplo "Más vendido"), si se ve en la tienda y el stock de cada color y talle. Los cambios se ven en la tienda en unos segundos.
 - **Nuevo producto:** se crea oculto; se le agregan colores (nombre, tono y foto) y se marca visible. Las fotos se achican en el navegador y se guardan en Supabase Storage, en el bucket `productos`, que se crea solo la primera vez.
