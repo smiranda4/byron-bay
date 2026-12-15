@@ -122,6 +122,10 @@ export default function CheckoutForm() {
             <span className="pdp__label">Notas (opcional)</span>
             <textarea name="notes" defaultValue={v.notes} rows={2} placeholder="Horario, referencia, regalo…" />
           </label>
+          <label className="admin__toggle checkout__optin">
+            <input type="checkbox" name="newsletter" defaultChecked={v.newsletter === 'on'} />
+            Quiero recibir novedades y descuentos por mail
+          </label>
         </fieldset>
       </div>
 

@@ -820,3 +820,11 @@ a.stats__tile:hover { border-color: var(--negro); }
 .nav__favs { display: inline-flex; align-items: center; gap: 4px; }
 .nav__favs-count { font-size: 13px; }
 .nav__actions { align-items: center; }
+.newsletter { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.newsletter__row { display: flex; border: 1px solid var(--piedra); }
+.newsletter__row input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 12px; background: transparent; color: var(--arena); border: 0; }
+.newsletter__row input::placeholder { color: var(--piedra); }
+.newsletter__row button { font: inherit; font-size: 14px; font-weight: 600; padding: 0 16px; background: var(--arena); color: var(--negro); border: 0; cursor: pointer; }
+.newsletter__error { font-size: 13px; color: #E8A090; }
+.newsletter__done { font-size: 14px; color: var(--arena); }
+.checkout__optin { font-size: 14px; }

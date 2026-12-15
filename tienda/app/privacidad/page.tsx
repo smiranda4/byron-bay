@@ -37,6 +37,7 @@ export default function PrivacyPage() {
           <li>Preparar y enviar tu pedido, y avisarte cómo va.</li>
           <li>Responder consultas, cambios y devoluciones.</li>
           <li>Cumplir con obligaciones legales, como la facturación.</li>
+          <li>Si te anotás a la newsletter, mandarte novedades y descuentos. Cada mail trae un link para darte de baja.</li>
         </ul>
         <p>No vendemos ni compartimos tus datos con nadie, salvo la agencia de envíos que lleva tu pedido.</p>
       </section>

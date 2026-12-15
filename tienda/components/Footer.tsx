@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NewsletterForm from './NewsletterForm';
 import { SITE, whatsappUrl } from '@/lib/site';
 
 export default function Footer() {
@@ -31,7 +32,8 @@ export default function Footer() {
       </div>
       <div className="footer__col">
         <span className="footer__label">Novedades</span>
-        <span>Enterate primero de cada drop siguiéndonos en Instagram.</span>
+        <span>Enterate primero de cada drop y de los descuentos.</span>
+        <NewsletterForm />
         {/* Obligatorio desde el 1/1/2027: visible y destacado desde la portada. */}
         <Link href="/arrepentimiento" className="footer__withdraw">
           Botón de arrepentimiento

@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { checkCoupon, type CouponCheck } from '@/lib/coupons';
+import { subscribe } from '@/lib/newsletter';
 import { sendOrderEmail } from '@/lib/order-emails';
 import { formText as text } from '@/lib/form';
 import { CartProblem, createOrder, validateCheckout, type CheckoutInput, type FieldErrors } from '@/lib/orders';
@@ -38,9 +39,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     lines,
   };
 
-  const values = Object.fromEntries(
+  const values: Record<string, string> = Object.fromEntries(
     Object.entries(input).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
   );
+  if (formData.get('newsletter') === 'on') values.newsletter = 'on';
 
   const errors = validateCheckout(input);
   if (Object.keys(errors).length > 0) return { errors, values };
@@ -62,6 +64,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     return { message: 'No pudimos guardar tu pedido. Probá de nuevo en un rato o escribinos por WhatsApp.', whatsapp: true, values };
   }
   sendOrderEmail(orderId, 'recibido');
+  if (formData.get('newsletter') === 'on') {
+    // Si falla, el pedido ya está hecho: solo se registra el error.
+    await subscribe(input.email, 'checkout').catch((error) => console.error(error));
+  }
   redirect(`/pedido/${orderId}`);
 }
 

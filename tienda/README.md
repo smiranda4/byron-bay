@@ -94,6 +94,7 @@ Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `
 - **Cupones:** código, porcentaje o monto fijo, y opcionalmente compra mínima, cantidad de usos, fecha de vencimiento y "solo primera compra". Se pueden pausar o borrar. El cliente lo escribe en el checkout; el descuento se aplica sobre las prendas (sin envío) y se recalcula en el servidor. Los usos se cuentan cuando el pedido se paga.
 - **Aviso de stock:** en la tabla de stock se ve cuántas personas esperan cada talle agotado. Al cargar stock en un talle que estaba en 0, les llega un mail a todos.
 - **Reseñas:** las deja el cliente desde la página de su pedido cuando está enviado (puntaje, texto y foto opcional). Se publican en la ficha, con el promedio de estrellas, cuando las aprobás acá. Se pueden ocultar o borrar.
+- **Newsletter:** cuántos se anotaron (desde el pie de la tienda o al comprar) y "Descargar para Excel" con el link de baja de cada uno, para subir la lista a Mailchimp, Brevo o Resend.
 - La sesión dura 14 días. Cambiar la contraseña cierra todas las sesiones.
 
 ## Dónde se cambia cada cosa
