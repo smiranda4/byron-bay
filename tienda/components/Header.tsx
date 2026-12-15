@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { cart, cartCount, useCart } from '@/lib/cart';
+import { useFavorites } from '@/lib/favorites';
 import { formatPrice } from '@/lib/format';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 
@@ -19,6 +20,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { items } = useCart();
   const count = cartCount(items);
+  const favCount = useFavorites().length;
 
   return (
     <>
@@ -52,6 +54,18 @@ export default function Header() {
         <div className="nav__actions">
           <Link className="nav__action-desktop" href="/productos">
             Buscar
+          </Link>
+          <Link href="/favoritos" aria-label={`Favoritos, ${favCount} guardados`} className="nav__favs">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.6 1.2 4.6 2.8h1c1-1.6 2.6-2.8 4.6-2.8 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
+                fill={favCount ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {favCount > 0 && <span className="nav__favs-count">{favCount}</span>}
           </Link>
           <button type="button" onClick={cart.open} aria-label={`Carrito, ${count} productos`}>
             <span className="nav__action-desktop">Carrito </span>({count})

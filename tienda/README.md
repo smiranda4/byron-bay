@@ -26,6 +26,7 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 | `/carrito` | Carrito completo |
 | `/checkout` | Finalizar compra: datos, envío o retiro |
 | `/pedido/[id]` | Confirmación y estado del pedido (recibido, pagado, enviado) |
+| `/favoritos` | Favoritos (se guardan en el navegador, sin cuenta) |
 | `/seguimiento` | Seguir mi pedido: con el número y el email lleva a su página |
 | `/talles` | Guía de talles |
 | `/cambios-y-devoluciones` | Cambios, devoluciones y arrepentimiento |
