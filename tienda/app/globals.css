@@ -560,7 +560,7 @@ body.no-scroll { overflow: hidden; }
 .cart-summary { display: flex; flex-direction: column; gap: 12px; }
 .cart-summary__row { display: flex; justify-content: space-between; font-size: 16px; }
 .cart-summary__row strong { font-family: var(--f-mono); font-weight: 500; }
-.cart-summary__note, .cart-summary__soon { font-size: 13px; line-height: 1.5; color: var(--texto-meta); }
+.cart-summary__note { font-size: 13px; line-height: 1.5; color: var(--texto-meta); }
 
 .drawer { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
 .drawer.is-open { pointer-events: auto; }

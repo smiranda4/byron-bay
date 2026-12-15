@@ -29,7 +29,7 @@ function safeEqual(a: string, b: string): boolean {
 
 export const adminConfigured = () => Boolean(password());
 
-export async function isAdmin(): Promise<boolean> {
+async function isAdmin(): Promise<boolean> {
   const pass = password();
   if (!pass) return false;
   const value = (await cookies()).get(COOKIE)?.value;

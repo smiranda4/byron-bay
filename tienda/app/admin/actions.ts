@@ -16,6 +16,7 @@ import {
   updateProduct,
 } from '@/lib/admin-data';
 import type { ProductType } from '@/lib/catalog';
+import { formText as text } from '@/lib/form';
 import { checkPhoto } from '@/lib/storage';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
 
@@ -31,11 +32,6 @@ async function refreshCatalog(removedSlug?: string) {
 }
 
 export type FormState = { error?: string; ok?: string };
-
-function text(formData: FormData, key: string, max: number): string {
-  const value = formData.get(key);
-  return typeof value === 'string' ? value.trim().slice(0, max) : '';
-}
 
 function parsePrice(formData: FormData): number | null {
   const price = Number(formData.get('price'));

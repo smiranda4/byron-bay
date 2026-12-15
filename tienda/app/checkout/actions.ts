@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { formText as text } from '@/lib/form';
 import { CartProblem, createOrder, validateCheckout, type CheckoutInput, type FieldErrors } from '@/lib/orders';
 import type { ShippingMethod } from '@/lib/shipping';
 import { supabaseConfigured } from '@/lib/supabase';
@@ -12,11 +13,6 @@ export type CheckoutState = {
   /** Lo que escribió el cliente, para no borrarle el formulario si hay un error. */
   values?: Record<string, string>;
 };
-
-function text(formData: FormData, key: string, max = 200): string {
-  const value = formData.get(key);
-  return typeof value === 'string' ? value.trim().slice(0, max) : '';
-}
 
 export async function placeOrder(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   let lines: CheckoutInput['lines'] = [];

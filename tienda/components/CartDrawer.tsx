@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { cart, cartCount, useCart } from '@/lib/cart';
 import CartLines from './CartLines';
 import CartSummary from './CartSummary';
+import EmptyCart from './EmptyCart';
 
 export default function CartDrawer() {
   const { items, open } = useCart();
@@ -44,12 +45,7 @@ export default function CartDrawer() {
           </button>
         </div>
         {items.length === 0 ? (
-          <div className="drawer__empty">
-            <p>Tu carrito está vacío.</p>
-            <Link href="/productos" className="btn btn--dark" onClick={cart.close}>
-              Ver colección
-            </Link>
-          </div>
+          <EmptyCart className="drawer__empty" onNavigate={cart.close} />
         ) : (
           <>
             <div className="drawer__body">
