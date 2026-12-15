@@ -4,7 +4,7 @@
 
 const MAX_SIDE = 1600;
 
-export async function resizePhoto(file: File): Promise<File> {
+async function resizePhoto(file: File): Promise<File> {
   if (!file.type.startsWith('image/') || typeof createImageBitmap !== 'function') return file;
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });

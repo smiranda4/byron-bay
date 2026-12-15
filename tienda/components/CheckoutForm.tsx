@@ -7,6 +7,7 @@ import { cartSubtotal, useCart, type CartItem } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { DEPARTAMENTOS, SHIPPING, SHIPPING_METHODS, shippingCost, type ShippingMethod } from '@/lib/shipping';
 import { whatsappUrl } from '@/lib/site';
+import EmptyCart from './EmptyCart';
 
 function orderText(items: CartItem[]): string {
   const lines = items.map((i) => `- ${i.qty} × ${i.name} ${i.colorName} talle ${i.size}`);
@@ -19,14 +20,7 @@ export default function CheckoutForm() {
   const [method, setMethod] = useState<ShippingMethod>('montevideo');
 
   if (items.length === 0) {
-    return (
-      <div className="cart-page__empty">
-        <p>Tu carrito está vacío.</p>
-        <Link href="/productos" className="btn btn--dark">
-          Ver colección
-        </Link>
-      </div>
-    );
+    return <EmptyCart />;
   }
 
   const subtotal = cartSubtotal(items);

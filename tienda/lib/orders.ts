@@ -1,4 +1,5 @@
 import 'server-only';
+import { EMAIL_RE } from './form';
 import { SIZES, type Size } from './catalog';
 import { DEPARTAMENTOS, SHIPPING_METHODS, shippingCost, type ShippingMethod } from './shipping';
 import { supabaseAdmin } from './supabase';
@@ -6,7 +7,7 @@ import { supabaseAdmin } from './supabase';
 // Pedidos: se crean en el servidor con los precios y el stock de la base de
 // datos, nunca con los que manda el navegador.
 
-export type CheckoutLine = { id: string; qty: number };
+type CheckoutLine = { id: string; qty: number };
 
 export type CheckoutInput = {
   name: string;
@@ -47,7 +48,7 @@ const MAX_QTY = 20;
 export function validateCheckout(input: CheckoutInput): FieldErrors {
   const errors: FieldErrors = {};
   if (input.name.length < 3) errors.name = 'Escribí tu nombre y apellido.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) errors.email = 'Revisá el email.';
+  if (!EMAIL_RE.test(input.email)) errors.email = 'Revisá el email.';
   if (input.phone.replace(/\D/g, '').length < 8) errors.phone = 'Escribí un celular o teléfono.';
   if (!SHIPPING_METHODS.includes(input.shippingMethod)) errors.shippingMethod = 'Elegí cómo lo recibís.';
   if (input.shippingMethod === 'montevideo' || input.shippingMethod === 'interior') {

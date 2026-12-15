@@ -1,5 +1,6 @@
 'use server';
 
+import { EMAIL_RE, formText as text } from '@/lib/form';
 import { supabaseConfigured } from '@/lib/supabase';
 import { createWithdrawal } from '@/lib/withdrawals';
 
@@ -9,11 +10,6 @@ export type WithdrawalState = {
   done?: { code: string; date: string };
   values?: Record<string, string>;
 };
-
-function text(formData: FormData, key: string, max: number): string {
-  const value = formData.get(key);
-  return typeof value === 'string' ? value.trim().slice(0, max) : '';
-}
 
 const dateFormat = new Intl.DateTimeFormat('es-UY', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Montevideo' });
 
@@ -26,7 +22,7 @@ export async function requestWithdrawal(_prev: WithdrawalState, formData: FormDa
     reason: text(formData, 'reason', 1000),
   };
   if (values.name.length < 3) return { error: 'Escribí tu nombre y apellido.', values };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return { error: 'Revisá el email.', values };
+  if (!EMAIL_RE.test(values.email)) return { error: 'Revisá el email.', values };
   const digits = values.order.replace(/\D/g, '');
   const orderNumber = digits ? Number(digits) : null;
 
