@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/format';
 import { DEPARTAMENTOS, SHIPPING, SHIPPING_METHODS, shippingCost, type ShippingMethod } from '@/lib/shipping';
 import { whatsappUrl } from '@/lib/site';
 import EmptyCart from './EmptyCart';
+import Honeypot from '@/components/Honeypot';
 
 function orderText(items: CartItem[]): string {
   const lines = items.map((i) => `- ${i.qty} × ${i.name} ${i.colorName} talle ${i.size}`);
@@ -63,6 +64,7 @@ export default function CheckoutForm() {
 
   return (
     <form ref={formRef} action={action} className="cart-page__grid checkout" noValidate>
+      <Honeypot />
       <TrackEvent
         event="begin_checkout"
         items={items.map((i) => ({ id: i.productSlug, name: i.name, variant: `${i.colorName} ${i.size}`, price: i.price, qty: i.qty }))}

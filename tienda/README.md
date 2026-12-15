@@ -97,6 +97,14 @@ Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `
 - **Newsletter:** cuántos se anotaron (desde el pie de la tienda o al comprar) y "Descargar para Excel" con el link de baja de cada uno, para subir la lista a Mailchimp, Brevo o Resend.
 - La sesión dura 14 días. Cambiar la contraseña cierra todas las sesiones.
 
+## Antes de publicar (en este orden)
+
+1. Corré en Supabase todas las migraciones, incluida `0008_seguridad.sql` (freno contra el spam y privacidad de las reseñas). Sin ella la tienda anda igual, pero el freno solo cuenta en la memoria de cada servidor.
+2. Cambiá (rotá) la clave secreta de Supabase **antes** de mandar el primer mail del newsletter: los links de baja se firman con esa clave, y si la cambiás después, los links que ya mandaste dejan de andar.
+3. Cargá todas las variables en Vercel (sobre todo `ADMIN_PASSWORD`, con una contraseña larga) **antes** de la primera publicación. Si falta, las descargas de Excel del admin quedan trabadas hasta volver a publicar.
+
+La tienda frena a quien manda demasiados formularios seguidos (pedidos, cupones, newsletter, avisos, seguimiento, arrepentimiento, reseñas y la entrada al admin) y tiene un campo trampa invisible para robots. Los límites se cambian en `lib/rate-limit.ts`.
+
 ## Dónde se cambia cada cosa
 
 - **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.

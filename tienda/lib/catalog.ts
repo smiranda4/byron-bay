@@ -88,10 +88,12 @@ export function relatedCards(products: Product[], current: Product, currentColor
   const cards = productCards(products).filter((c) => !(c.product.slug === current.slug && c.color.slug === currentColor));
   const score = (c: { product: Product; color: ProductColor }) =>
     (c.product.slug === current.slug ? 2 : 0) + (totalStock(c.color) === 0 ? 1 : 0);
-  // Una tarjeta por producto distinto antes de repetir producto.
+  // Una tarjeta por cada otro producto, después los demás colores de los
+  // otros productos y al final los otros colores del mismo.
   const seen = new Set<string>();
   const sorted = [...cards].sort((a, b) => score(a) - score(b));
-  const first = sorted.filter((c) => (seen.has(c.product.slug) ? false : (seen.add(c.product.slug), true)));
+  const others = sorted.filter((c) => c.product.slug !== current.slug);
+  const first = others.filter((c) => (seen.has(c.product.slug) ? false : (seen.add(c.product.slug), true)));
   const rest = sorted.filter((c) => !first.includes(c));
   return [...first, ...rest].slice(0, limit);
 }

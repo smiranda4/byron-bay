@@ -3,6 +3,7 @@
 import { formText as text } from '@/lib/form';
 import { getOrder } from '@/lib/orders';
 import { createReview } from '@/lib/reviews';
+import { allow, isBot, TOO_MANY } from '@/lib/rate-limit';
 import { checkPhoto } from '@/lib/storage';
 
 export type ReviewState = { ok?: boolean; error?: string };
@@ -20,6 +21,8 @@ export async function reviewAction(orderId: string, productSlug: string, _prev: 
     if (problem) return { error: problem };
   }
 
+  if (isBot(formData)) return { error: 'No pudimos guardar tu reseña.' };
+  if (!(await allow('resena'))) return { error: TOO_MANY };
   try {
     const order = await getOrder(orderId);
     if (!order) return { error: 'No encontramos el pedido.' };

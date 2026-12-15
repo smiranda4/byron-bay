@@ -23,6 +23,7 @@ import { sendOrderEmail } from '@/lib/order-emails';
 import { deleteReview, setReviewApproved } from '@/lib/reviews';
 import { notifyRestocked } from '@/lib/stock-alerts';
 import { checkPhoto } from '@/lib/storage';
+import { allow, TOO_MANY } from '@/lib/rate-limit';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
 
 /** El catálogo cambió: la tienda se actualiza en la próxima visita a cada página. */
@@ -50,6 +51,7 @@ function photo(formData: FormData): File | null {
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const attempt = String(formData.get('password') ?? '');
+  if (!(await allow('login'))) return { error: TOO_MANY };
   if (!(await logIn(attempt))) return { error: 'Contraseña incorrecta.' };
   redirect('/admin/resumen');
 }

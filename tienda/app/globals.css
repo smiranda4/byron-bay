@@ -37,6 +37,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3, p, figure, blockquote { margin: 0; }
 
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
@@ -177,6 +178,11 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
 }
 @media (hover: hover) {
   .nav__tip:hover::after, .nav__tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+}
+/* En pantallas táctiles el cartelito no se usa, y aunque es invisible
+   estiraba la página unos píxeles hacia la derecha en el celular. */
+@media (hover: none) {
+  .nav__tip::after { display: none; }
 }
 
 /* Buscar en escritorio: la lupa sola; al pasar el mouse se despliega el campo. */
