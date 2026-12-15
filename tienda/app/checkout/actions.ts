@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { checkCoupon, type CouponCheck } from '@/lib/coupons';
 import { formText as text } from '@/lib/form';
 import { CartProblem, createOrder, validateCheckout, type CheckoutInput, type FieldErrors } from '@/lib/orders';
 import type { ShippingMethod } from '@/lib/shipping';
@@ -32,6 +33,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     city: text(formData, 'city', 80),
     address: text(formData, 'address', 200),
     notes: text(formData, 'notes', 500),
+    coupon: text(formData, 'coupon', 40),
     lines,
   };
 
@@ -59,4 +61,20 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     return { message: 'No pudimos guardar tu pedido. Probá de nuevo en un rato o escribinos por WhatsApp.', whatsapp: true, values };
   }
   redirect(`/pedido/${orderId}`);
+}
+
+/**
+ * Muestra el descuento antes de confirmar. Usa el subtotal del carrito solo
+ * para la vista previa: al confirmar se recalcula con los precios de la base.
+ */
+export async function applyCoupon(code: string, subtotal: number, email: string): Promise<CouponCheck> {
+  if (!code.trim()) return { ok: false, message: 'Escribí el código del cupón.' };
+  if (!supabaseConfigured || !process.env.SUPABASE_SECRET_KEY)
+    return { ok: false, message: 'Los cupones todavía no están disponibles en la web.' };
+  try {
+    return await checkCoupon(code.slice(0, 40), Math.max(0, Math.floor(subtotal) || 0), email.trim().slice(0, 160) || undefined);
+  } catch (error) {
+    console.error(error);
+    return { ok: false, message: 'No pudimos revisar el cupón. Probá de nuevo en un rato.' };
+  }
 }

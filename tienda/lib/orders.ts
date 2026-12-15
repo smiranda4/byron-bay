@@ -1,6 +1,7 @@
 import 'server-only';
 import { EMAIL_RE } from './form';
 import { SIZES, type Size } from './catalog';
+import { checkCoupon } from './coupons';
 import { DEPARTAMENTOS, SHIPPING_METHODS, shippingCost, type ShippingMethod } from './shipping';
 import { supabaseAdmin } from './supabase';
 
@@ -18,6 +19,8 @@ export type CheckoutInput = {
   address?: string;
   city?: string;
   notes?: string;
+  /** Código de cupón, opcional. */
+  coupon?: string;
   lines: CheckoutLine[];
 };
 
@@ -34,6 +37,8 @@ export type Order = {
   shipping_address: { departamento: string; address: string; city: string } | null;
   subtotal: number;
   shipping_cost: number;
+  coupon_code: string | null;
+  discount: number;
   total: number;
   created_at: string;
   order_items: { product_name: string; color_name: string; size: string; unit_price: number; qty: number }[];
@@ -111,6 +116,15 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
 
   const subtotal = items.reduce((sum, i) => sum + i.unit_price * i.qty, 0);
   const shipping = shippingCost(input.shippingMethod);
+
+  let discount = 0;
+  let couponCode: string | null = null;
+  if (input.coupon) {
+    const coupon = await checkCoupon(input.coupon, subtotal, input.email);
+    if (!coupon.ok) throw new CartProblem(`${coupon.message} Sacalo para seguir.`);
+    discount = coupon.discount;
+    couponCode = coupon.code;
+  }
   const address =
     input.shippingMethod === 'retiro'
       ? null
@@ -131,7 +145,9 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
       notes: input.notes || null,
       subtotal,
       shipping_cost: shipping,
-      total: subtotal + shipping,
+      coupon_code: couponCode,
+      discount,
+      total: subtotal - discount + shipping,
     })
     .select('id, number')
     .single();
@@ -150,7 +166,7 @@ export async function getOrder(id: string): Promise<Order | null> {
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(
-      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, total, created_at, order_items (product_name, color_name, size, unit_price, qty)',
+      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, coupon_code, discount, total, created_at, order_items (product_name, color_name, size, unit_price, qty)',
     )
     .eq('id', id)
     .maybeSingle();
