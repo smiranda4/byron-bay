@@ -45,6 +45,26 @@ export async function countOrders(): Promise<Record<OrderStatus, number>> {
 
 export type AdminOrder = Order & { notes: string | null; mp_payment_id: string | null };
 
+/** Todos los pedidos con su detalle, para exportar. */
+export async function listOrdersForExport(status?: OrderStatus): Promise<AdminOrder[]> {
+  const rows: AdminOrder[] = [];
+  // De a 1000, el máximo que devuelve Supabase por consulta.
+  for (let from = 0; ; from += 1000) {
+    let query = supabaseAdmin()
+      .from('orders')
+      .select(
+        'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, notes, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, mp_payment_id, order_items (variant_id, product_name, color_name, size, unit_price, qty)',
+      )
+      .order('number', { ascending: false })
+      .range(from, from + 999);
+    if (status) query = query.eq('status', status);
+    const { data, error } = await query;
+    if (error) throw new Error(`No se pudieron leer los pedidos: ${error.message}`);
+    rows.push(...(data as AdminOrder[]));
+    if (data.length < 1000) return rows;
+  }
+}
+
 export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await supabaseAdmin()

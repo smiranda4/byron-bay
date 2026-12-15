@@ -48,6 +48,9 @@ async function Orders({ searchParams }: { searchParams: SearchParams }) {
             {STATUS_LABELS[s]} ({counts[s]})
           </Link>
         ))}
+        <a href={`/admin/pedidos/exportar${status ? `?estado=${status}` : ''}`} className="link-button admin__export" download>
+          Descargar para Excel
+        </a>
       </div>
 
       {orders.length === 0 ? (
