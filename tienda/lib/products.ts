@@ -8,7 +8,8 @@ import { supabaseConfigured, supabasePublic } from './supabase';
 // ejemplo, así la tienda se puede probar sin cuenta.
 
 type VariantRow = { size: string; stock: number };
-type ColorRow = { slug: string; name: string; hex: string; image: string; position: number; variants: VariantRow[] };
+// gallery puede faltar si todavía no se corrió la migración 0010.
+type ColorRow = { slug: string; name: string; hex: string; image: string; gallery?: string[]; position: number; variants: VariantRow[] };
 type ProductRow = {
   slug: string;
   type: string;
@@ -22,7 +23,7 @@ type ProductRow = {
 };
 
 const SELECT = `slug, type, name, short_name, price, description, details, badge,
-  product_colors (slug, name, hex, image, position, variants (size, stock))`;
+  product_colors (*, variants (size, stock))`;
 
 function toProduct(row: ProductRow, sizes: string[]): Product {
   return {
@@ -41,7 +42,7 @@ function toProduct(row: ProductRow, sizes: string[]): Product {
         // Solo los talles de la categoría: si se saca uno, deja de mostrarse.
         const stock: Record<string, number> = Object.fromEntries(sizes.map((s) => [s, 0]));
         for (const v of c.variants) if (sizes.includes(v.size)) stock[v.size] = v.stock;
-        return { slug: c.slug, name: c.name, hex: c.hex, image: c.image, stock };
+        return { slug: c.slug, name: c.name, hex: c.hex, image: c.image, images: [c.image, ...(c.gallery ?? [])], stock };
       }),
   };
 }

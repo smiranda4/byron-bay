@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import { startTransition, useActionState, useRef } from 'react';
-import { addColorAction, colorPhotoAction, deleteColorAction, type FormState } from '@/app/admin/actions';
+import { addColorAction, colorGalleryAction, colorGalleryAddAction, colorPhotoAction, deleteColorAction, type FormState } from '@/app/admin/actions';
 import type { AdminProduct } from '@/lib/admin-data';
-import { withResizedPhoto } from '@/lib/resize-photo';
+import { withResizedPhoto, withResizedPhotos } from '@/lib/resize-photo';
 import ActionMessage from './ActionMessage';
 import ConfirmButton from './ConfirmButton';
 
@@ -16,6 +16,16 @@ function ColorRow({ slug, color }: { slug: string; color: Color }) {
     {},
   );
   const [deleteState, deleteAction, deletePending] = useActionState<FormState>(deleteColorAction.bind(null, slug, color.slug), {});
+  const [galleryState, galleryAddAction, galleryPending] = useActionState<FormState, FormData>(
+    async (prev, formData) => colorGalleryAddAction(slug, color.slug, prev, await withResizedPhotos(formData)),
+    {},
+  );
+  const [photoOpState, photoOp, photoOpPending] = useActionState<FormState, { url: string; op: 'quitar' | 'principal' }>(
+    async (_prev, { url, op }) => colorGalleryAction(slug, color.slug, url, op),
+    {},
+  );
+  const busy = galleryPending || photoOpPending;
+  const message = [photoState, galleryState, photoOpState, deleteState].find((s) => s.error || s.ok) ?? {};
 
   return (
     <li className="admin__color-row">
@@ -43,7 +53,36 @@ function ColorRow({ slug, color }: { slug: string; color: Color }) {
         pending={deletePending}
         onConfirm={() => startTransition(() => deleteAction())}
       />
-      <ActionMessage state={photoState.error || photoState.ok ? photoState : deleteState} />
+      <div className="admin__gallery">
+        {color.gallery.map((url, i) => (
+          <figure key={url} className="admin__gallery-item">
+            <Image src={url} alt={`Foto ${i + 2} de ${color.name}`} width={56} height={70} />
+            <figcaption>
+              <button type="button" className="link-button" disabled={busy} onClick={() => startTransition(() => photoOp({ url, op: 'principal' }))}>
+                Principal
+              </button>
+              <button type="button" className="link-button" disabled={busy} onClick={() => startTransition(() => photoOp({ url, op: 'quitar' }))} aria-label={`Quitar foto ${i + 2}`}>
+                Quitar
+              </button>
+            </figcaption>
+          </figure>
+        ))}
+        <form action={galleryAddAction} className="admin__inline">
+          <label className="link-button admin__file">
+            {galleryPending ? 'Subiendo…' : color.gallery.length ? '+ Más fotos' : '+ Sumar fotos (espalda, detalle…)'}
+            <input
+              type="file"
+              name="photos"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              className="visually-hidden"
+              disabled={busy}
+              onChange={(e) => e.currentTarget.form?.requestSubmit()}
+            />
+          </label>
+        </form>
+      </div>
+      <ActionMessage state={message} />
     </li>
   );
 }

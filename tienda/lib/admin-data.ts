@@ -116,13 +116,13 @@ export type AdminProduct = {
   price: number;
   badge: string | null;
   active: boolean;
-  colors: { slug: string; name: string; hex: string; image: string; variants: { id: string; size: string; stock: number; waiting: number }[] }[];
+  colors: { slug: string; name: string; hex: string; image: string; gallery: string[]; variants: { id: string; size: string; stock: number; waiting: number }[] }[];
 };
 
 export async function listAdminProducts(): Promise<AdminProduct[]> {
   const { data, error } = await supabaseAdmin()
     .from('products')
-    .select('slug, type, name, short_name, description, price, badge, active, position, product_colors (slug, name, hex, image, position, variants (id, size, stock))')
+    .select('slug, type, name, short_name, description, price, badge, active, position, product_colors (*, variants (id, size, stock))')
     .order('position');
   if (error) throw new Error(`No se pudieron leer los productos: ${error.message}`);
   const [waiting, categories] = await Promise.all([waitingByVariant(), listCategories()]);
@@ -138,6 +138,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
         .sort((a, b) => a.position - b.position)
         .map((c) => ({
           ...c,
+          gallery: c.gallery ?? [],
           // Una celda por talle de la categoría, en su orden (los talles quitados no se muestran).
           variants: sizes.flatMap((size) => {
             const v = c.variants.find((x) => x.size === size);
@@ -359,18 +360,63 @@ export async function changeColorPhoto(productSlug: string, colorSlug: string, p
 }
 
 /** No borra colores que ya se vendieron: los pedidos los necesitan. */
+// ───────────── Más fotos por color ─────────────
+
+export const MAX_GALLERY = 8;
+
+async function readColorPhotos(productSlug: string, colorSlug: string): Promise<{ image: string; gallery: string[] }> {
+  const { data, error } = await supabaseAdmin()
+    .from('product_colors')
+    .select('*')
+    .eq('product_slug', productSlug)
+    .eq('slug', colorSlug)
+    .single();
+  if (error) throw new Error(`No se encontró el color: ${error.message}`);
+  if (!('gallery' in data)) throw new Error('Falta correr la migración 0010_fotos.sql en Supabase.');
+  return { image: data.image as string, gallery: (data.gallery as string[]) ?? [] };
+}
+
+async function saveColorPhotos(productSlug: string, colorSlug: string, photos: { image: string; gallery: string[] }): Promise<void> {
+  const { error } = await supabaseAdmin().from('product_colors').update(photos).eq('product_slug', productSlug).eq('slug', colorSlug);
+  if (error) throw new Error(`No se pudieron guardar las fotos: ${error.message}`);
+}
+
+/** Suma fotos al final de la galería del color. */
+export async function addColorPhotos(productSlug: string, colorSlug: string, files: File[]): Promise<'ok' | 'muchas'> {
+  const current = await readColorPhotos(productSlug, colorSlug);
+  if (current.gallery.length + files.length > MAX_GALLERY) return 'muchas';
+  const urls: string[] = [];
+  for (const file of files) urls.push(await uploadPhoto(productSlug, `${colorSlug}-extra`, file));
+  await saveColorPhotos(productSlug, colorSlug, { image: current.image, gallery: [...current.gallery, ...urls] });
+  return 'ok';
+}
+
+export async function removeColorPhoto(productSlug: string, colorSlug: string, url: string): Promise<void> {
+  const current = await readColorPhotos(productSlug, colorSlug);
+  if (!current.gallery.includes(url)) return;
+  await saveColorPhotos(productSlug, colorSlug, { image: current.image, gallery: current.gallery.filter((u) => u !== url) });
+  await deletePhoto(url);
+}
+
+/** Pasa una foto de la galería a principal; la principal de antes queda primera en la galería. */
+export async function makeMainPhoto(productSlug: string, colorSlug: string, url: string): Promise<void> {
+  const current = await readColorPhotos(productSlug, colorSlug);
+  if (!current.gallery.includes(url)) return;
+  await saveColorPhotos(productSlug, colorSlug, { image: url, gallery: [current.image, ...current.gallery.filter((u) => u !== url)] });
+}
+
 export async function deleteColor(productSlug: string, colorSlug: string): Promise<'ok' | 'con_pedidos'> {
   if (await hasOrders(`${productSlug}:${colorSlug}:`)) return 'con_pedidos';
   const db = supabaseAdmin();
   const { data: color } = await db
     .from('product_colors')
-    .select('image')
+    .select('*')
     .eq('product_slug', productSlug)
     .eq('slug', colorSlug)
     .maybeSingle();
   const { error } = await db.from('product_colors').delete().eq('product_slug', productSlug).eq('slug', colorSlug);
   if (error) throw new Error(`No se pudo quitar el color: ${error.message}`);
-  if (color?.image) await deletePhoto(color.image as string);
+  if (color) for (const url of [color.image, ...(color.gallery ?? [])]) await deletePhoto(url as string);
   return 'ok';
 }
 
@@ -378,9 +424,9 @@ export async function deleteColor(productSlug: string, colorSlug: string): Promi
 export async function deleteProduct(productSlug: string): Promise<'ok' | 'con_pedidos'> {
   if (await hasOrders(`${productSlug}:`)) return 'con_pedidos';
   const db = supabaseAdmin();
-  const { data: colors } = await db.from('product_colors').select('image').eq('product_slug', productSlug);
+  const { data: colors } = await db.from('product_colors').select('*').eq('product_slug', productSlug);
   const { error } = await db.from('products').delete().eq('slug', productSlug);
   if (error) throw new Error(`No se pudo quitar el producto: ${error.message}`);
-  for (const c of colors ?? []) await deletePhoto(c.image as string);
+  for (const c of colors ?? []) for (const url of [c.image, ...(c.gallery ?? [])]) await deletePhoto(url as string);
   return 'ok';
 }

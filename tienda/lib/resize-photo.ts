@@ -22,6 +22,14 @@ async function resizePhoto(file: File): Promise<File> {
   }
 }
 
+/** Achica todas las fotos del campo "photos" (subida de varias a la vez). */
+export async function withResizedPhotos(formData: FormData): Promise<FormData> {
+  const files = formData.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0);
+  formData.delete('photos');
+  for (const file of files) formData.append('photos', await resizePhoto(file));
+  return formData;
+}
+
 /** Para usar como action de un form con useActionState: achica "photo" y despacha. */
 export async function withResizedPhoto(formData: FormData): Promise<FormData> {
   const file = formData.get('photo');

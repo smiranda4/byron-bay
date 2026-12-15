@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useState } from 'react';
+import ProductGallery from './ProductGallery';
 import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
 import FavoriteButton from './FavoriteButton';
@@ -80,9 +80,11 @@ export default function ProductDetail({
       )}
       <div className="pdp__media">
         {loading ? (
-          <div className="skeleton" style={{ position: 'absolute', inset: 0 }} />
+          <div className="gallery__track">
+            <div className="skeleton" style={{ position: 'absolute', inset: 0 }} />
+          </div>
         ) : (
-          <Image src={color.image} alt={`${product.name} ${color.name}`} fill sizes="(max-width: 899px) 100vw, 55vw" priority />
+          <ProductGallery key={color.slug} images={color.images} alt={`${product.name} ${color.name}`} />
         )}
       </div>
       <div className="pdp__info">
