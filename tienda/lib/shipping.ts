@@ -16,8 +16,19 @@ export const DEPARTAMENTOS = [
   'Tacuarembó', 'Treinta y Tres',
 ] as const;
 
-export function shippingCost(method: ShippingMethod): number {
-  return SHIPPING[method].cost;
+/**
+ * Envío gratis a todo el país desde este monto (en prendas, ya con el
+ * descuento del cupón). EJEMPLO: poné el monto real, o 0 para no ofrecerlo.
+ */
+export const FREE_SHIPPING_FROM = 5000;
+
+export function freeShipping(subtotal: number): boolean {
+  return FREE_SHIPPING_FROM > 0 && subtotal >= FREE_SHIPPING_FROM;
+}
+
+/** Costo del envío para un subtotal (en prendas, ya con el descuento). */
+export function shippingCost(method: ShippingMethod, subtotal: number): number {
+  return freeShipping(subtotal) ? 0 : SHIPPING[method].cost;
 }
 
 /** Número de pedido para mostrar: "BB-1001". */

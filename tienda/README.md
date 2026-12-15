@@ -87,7 +87,7 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 car
 
 - **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.
 - **Medidas de talles:** `lib/catalog.ts`.
-- **Costos y formas de envío:** `lib/shipping.ts` (los de ahora son de ejemplo).
+- **Costos y formas de envío, y el monto del envío gratis (`FREE_SHIPPING_FROM`, 0 para no ofrecerlo):** `lib/shipping.ts` (los de ahora son de ejemplo).
 - **Datos del comercio (razón social, RUT, domicilio, email) y testimonios:** `lib/site.ts`. Lo que dice "COMPLETAR" se ve resaltado en amarillo en la web.
 - **Vista previa al compartir:** `app/opengraph-image.jpg` (1200 × 630). Al publicar, `NEXT_PUBLIC_SITE_URL` con el dominio (en Vercel se completa solo).
 - **WhatsApp e Instagram:** `lib/site.ts`. Sin número de WhatsApp, los botones abren Instagram.

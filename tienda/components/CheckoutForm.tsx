@@ -29,8 +29,8 @@ export default function CheckoutForm() {
   }
 
   const subtotal = cartSubtotal(items);
-  const shipping = shippingCost(method);
   const discount = coupon?.discount ?? 0;
+  const shipping = shippingCost(method, subtotal - discount);
 
   function checkCoupon() {
     const email = (formRef.current?.elements.namedItem('email') as HTMLInputElement | null)?.value ?? '';
@@ -83,7 +83,9 @@ export default function CheckoutForm() {
                   <strong>{SHIPPING[m].label}</strong>
                   <small>{SHIPPING[m].detail}</small>
                 </span>
-                <span className="checkout__option-price">{SHIPPING[m].cost ? formatPrice(SHIPPING[m].cost) : 'Gratis'}</span>
+                <span className="checkout__option-price">
+                  {shippingCost(m, subtotal - discount) ? formatPrice(SHIPPING[m].cost) : 'Gratis'}
+                </span>
               </label>
             ))}
           </div>

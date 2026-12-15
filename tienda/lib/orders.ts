@@ -118,7 +118,6 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
   });
 
   const subtotal = items.reduce((sum, i) => sum + i.unit_price * i.qty, 0);
-  const shipping = shippingCost(input.shippingMethod);
 
   let discount = 0;
   let couponCode: string | null = null;
@@ -128,6 +127,7 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
     discount = coupon.discount;
     couponCode = coupon.code;
   }
+  const shipping = shippingCost(input.shippingMethod, subtotal - discount);
   const address =
     input.shippingMethod === 'retiro'
       ? null

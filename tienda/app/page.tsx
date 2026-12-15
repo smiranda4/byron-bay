@@ -2,7 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import SizeGuide from '@/components/SizeGuide';
+import { formatPrice } from '@/lib/format';
 import { getProducts } from '@/lib/products';
+import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 
 // Las cuatro tarjetas de la portada, como en el diseño.
@@ -76,7 +78,7 @@ export default async function Home() {
       <section className="perks" aria-label="Beneficios">
         <div className="perk">
           <h3 className="perk__title">Envíos a todo el país</h3>
-          <p>Te avisamos cuando sale tu pedido.</p>
+          <p>{FREE_SHIPPING_FROM > 0 ? `Gratis desde ${formatPrice(FREE_SHIPPING_FROM)}. ` : ''}Te avisamos cuando sale tu pedido.</p>
         </div>
         <div className="perk">
           <h3 className="perk__title">Hasta 12 cuotas</h3>

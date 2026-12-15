@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { cart, cartCount, useCart } from '@/lib/cart';
+import { formatPrice } from '@/lib/format';
+import { FREE_SHIPPING_FROM } from '@/lib/shipping';
+
+const SHIPPING_LINE = FREE_SHIPPING_FROM > 0 ? `Envío gratis desde ${formatPrice(FREE_SHIPPING_FROM)}` : 'Envíos a todo Uruguay';
 
 const LINKS = [
   { href: '/productos?tipo=buzo', label: 'Buzos' },
@@ -19,8 +23,8 @@ export default function Header() {
   return (
     <>
       <div className="topbar">
-        <span className="topbar__full">Envíos a todo Uruguay · Hasta 12 cuotas con Mercado Pago</span>
-        <span className="topbar__short">Envíos a todo Uruguay · 12 cuotas</span>
+        <span className="topbar__full">{SHIPPING_LINE} · Hasta 12 cuotas con Mercado Pago</span>
+        <span className="topbar__short">{SHIPPING_LINE} · 12 cuotas</span>
       </div>
       <header className={`nav${menuOpen ? ' is-open' : ''}`}>
         <button
