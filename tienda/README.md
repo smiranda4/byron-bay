@@ -27,6 +27,7 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 | `/checkout` | Finalizar compra: datos, envío o retiro |
 | `/pedido/[id]` | Confirmación del pedido |
 | `/talles` | Guía de talles |
+| `/admin` | Panel de admin: pedidos y productos (con contraseña) |
 
 El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a recargar la página.
 
@@ -39,7 +40,7 @@ Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-exam
 3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
 4. Reiniciá `npm run dev`.
 
-Los precios y el stock se cambian en **Table Editor** (`products` y `variants`). La tienda los toma en hasta un minuto.
+Los precios y el stock se cambian desde el panel de admin (`/admin`) o en **Table Editor** de Supabase. Desde Table Editor la tienda los toma en hasta un minuto.
 
 El stock se descuenta recién cuando un pago se aprueba, con la función `confirm_order_paid`: descuenta todo el pedido junto, no lo hace dos veces si Mercado Pago avisa dos veces, y si un talle ya no alcanza no descuenta nada.
 
@@ -48,6 +49,14 @@ El stock se descuenta recién cuando un pago se aprueba, con la función `confir
 El cliente completa sus datos y elige envío a Montevideo, al interior o retiro. El servidor vuelve a leer precios y stock de Supabase (no confía en lo que manda el navegador) y guarda el pedido como **pendiente**. Hasta que esté Mercado Pago, la confirmación le dice al cliente que le escribimos por WhatsApp para coordinar el pago. Los pedidos se ven en la tabla `orders` de Supabase.
 
 Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
+
+## Panel de admin
+
+Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD` (en `.env.local`, 8 caracteres o más). Necesita Supabase conectado, con la clave secreta.
+
+- **Pedidos:** lista por estado (sin pagar, pagado, enviado, cancelado) y detalle con los datos del cliente y un botón para escribirle por WhatsApp. Cuando te pagan por transferencia o en efectivo, "Marcar como pagado" descuenta el stock; después, "Marcar como enviado". Un pedido sin pagar se puede cancelar.
+- **Productos:** precio, etiqueta (por ejemplo "Más vendido"), si se ve en la tienda y el stock de cada color y talle. Los cambios se ven en la tienda en unos segundos.
+- La sesión dura 14 días. Cambiar la contraseña cierra todas las sesiones.
 
 ## Dónde se cambia cada cosa
 
@@ -62,8 +71,8 @@ Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
 
 1. Base, catálogo, ficha de producto y carrito.
 2. Productos, stock y pedidos en Supabase.
-3. Checkout sin cuenta, con envío o retiro (esta).
+3. Checkout sin cuenta, con envío o retiro.
 4. Pagos con Mercado Pago.
-5. Panel de admin.
+5. Panel de admin (esta).
 6. Marca: fotos, testimonios, páginas legales, contacto y SEO.
 7. Cuentas de usuario.
