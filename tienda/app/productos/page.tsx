@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import ProductCard from '@/components/ProductCard';
-import { productCards, type ProductType } from '@/lib/catalog';
+import { isProductType, PRODUCT_TYPES, productCards, type ProductType } from '@/lib/catalog';
 import { getProducts } from '@/lib/products';
 
 export const metadata: Metadata = {
@@ -12,11 +12,7 @@ export const metadata: Metadata = {
 
 type SearchParams = Promise<{ tipo?: string; q?: string }>;
 
-const FILTERS: { type?: ProductType; label: string }[] = [
-  { label: 'Todo' },
-  { type: 'buzo', label: 'Buzo / Crew neck' },
-  { type: 'canguro', label: 'Hoodie / Canguro' },
-];
+const FILTERS: { type?: ProductType; label: string }[] = [{ label: 'Todo' }, ...PRODUCT_TYPES];
 
 export default function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -31,13 +27,13 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
 // Lee los filtros de la URL; se resuelve en cada pedido.
 async function Catalog({ searchParams }: { searchParams: SearchParams }) {
   const { tipo, q } = await searchParams;
-  const type = tipo === 'buzo' || tipo === 'canguro' ? tipo : undefined;
+  const type = isProductType(tipo) ? tipo : undefined;
   const cards = productCards(await getProducts({ type }), q);
 
   return (
     <>
       <div className="collection__head">
-        <h1 className="h2">{type === 'buzo' ? 'Buzos' : type === 'canguro' ? 'Hoodies' : 'La colección'}</h1>
+        <h1 className="h2">{PRODUCT_TYPES.find((t) => t.type === type)?.plural ?? 'La colección'}</h1>
         <div className="filters">
           {FILTERS.map((f) => {
             const params = new URLSearchParams();
