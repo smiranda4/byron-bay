@@ -1,6 +1,5 @@
 import 'server-only';
 import { EMAIL_RE } from './form';
-import { SIZES, type Size } from './catalog';
 import { checkCoupon } from './coupons';
 import { DEPARTAMENTOS, SHIPPING_METHODS, shippingCost, type ShippingMethod } from './shipping';
 import { supabaseAdmin } from './supabase';
@@ -83,7 +82,7 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
   const db = supabaseAdmin();
   const { data: variants, error } = await db
     .from('variants')
-    .select('id, size, stock, product_colors (name, products (name, price, active))')
+    .select('id, size, stock, product_colors (name, products (name, price, active, type))')
     .in('id', [...qtyById.keys()]);
   if (error) throw new Error(`No se pudo leer el stock: ${error.message}`);
 
@@ -91,14 +90,18 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
     id: string;
     size: string;
     stock: number;
-    product_colors: { name: string; products: { name: string; price: number; active: boolean } | null } | null;
+    product_colors: { name: string; products: { name: string; price: number; active: boolean; type: string } | null } | null;
   };
   const byId = new Map((variants as unknown as Row[]).map((v) => [v.id, v]));
+  // Talles que hoy se venden en cada categoría (uno quitado en el admin ya no se puede pedir).
+  const { data: categories } = await db.from('categories').select('slug, sizes');
+  const sizesByType = new Map((categories ?? []).map((c) => [c.slug as string, c.sizes as string[]]));
+  const sizeOnSale = (type: string, size: string) => sizesByType.get(type)?.includes(size) ?? true;
 
   const items = [...qtyById].map(([id, qty]) => {
     const v = byId.get(id);
     const product = v?.product_colors?.products;
-    if (!v || !product?.active || !v.product_colors || !(SIZES as readonly string[]).includes(v.size))
+    if (!v || !product?.active || !v.product_colors || !sizeOnSale(product.type, v.size))
       throw new CartProblem('Uno de los productos ya no está disponible. Sacalo del carrito para seguir.');
     if (v.stock < qty) {
       throw new CartProblem(
@@ -111,7 +114,7 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
       variant_id: id,
       product_name: product.name,
       color_name: v.product_colors.name,
-      size: v.size as Size,
+      size: v.size,
       unit_price: product.price,
       qty,
     };

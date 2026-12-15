@@ -8,9 +8,9 @@ import ActionMessage from './ActionMessage';
 import ColorManager from './ColorManager';
 import DeleteProduct from './DeleteProduct';
 
-export default function ProductEditor({ product }: { product: AdminProduct }) {
+export default function ProductEditor({ product, categories }: { product: AdminProduct; categories: { slug: string; plural: string }[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(productAction.bind(null, product.slug), {});
-  const sizes = product.colors[0]?.variants.map((v) => v.size) ?? [];
+  const sizes = product.sizes;
 
   return (
     <div className="admin__product">
@@ -35,6 +35,16 @@ export default function ProductEditor({ product }: { product: AdminProduct }) {
           <label className="checkout__field">
             <span className="pdp__label">Precio ($, IVA incluido)</span>
             <input name="price" type="number" inputMode="numeric" min={1} step={1} defaultValue={product.price} required />
+          </label>
+          <label className="checkout__field">
+            <span className="pdp__label">Categoría</span>
+            <select name="type" defaultValue={product.type}>
+              {categories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.plural}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="checkout__field">
             <span className="pdp__label">Etiqueta (opcional)</span>

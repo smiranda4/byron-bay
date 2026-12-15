@@ -7,15 +7,19 @@ import {
   addColor,
   cancelOrder,
   changeColorPhoto,
+  createCategory,
   createProduct,
+  deleteCategory,
   deleteColor,
   deleteProduct,
   listAdminProducts,
+  listCategories,
   markPaid,
   markShipped,
+  updateCategory,
   updateProduct,
 } from '@/lib/admin-data';
-import type { ProductType } from '@/lib/catalog';
+import type { SizeChartRow } from '@/lib/catalog';
 import { CODE_RE, createCoupon, deleteCoupon, normalizeCode, setCouponActive } from '@/lib/coupons';
 import { formText as text } from '@/lib/form';
 import { emailConfigured } from '@/lib/email';
@@ -108,9 +112,11 @@ export async function productAction(slug: string, _prev: FormState, formData: Fo
   const shortName = text(formData, 'short_name', 40);
   if (name.length < 2 || shortName.length < 2) return { error: 'Escribí el nombre y el nombre corto.' };
   const badge = text(formData, 'badge', 40) || null;
+  const type = text(formData, 'type', 40) || product.type;
+  if (!(await listCategories()).some((c) => c.slug === type)) return { error: 'Elegí una categoría.' };
   await updateProduct(
     slug,
-    { name, short_name: shortName, description: text(formData, 'description', 1000), price, badge, active: formData.get('active') === 'on' },
+    { type, name, short_name: shortName, description: text(formData, 'description', 1000), price, badge, active: formData.get('active') === 'on' },
     stock,
   );
   await refreshCatalog();
@@ -132,9 +138,9 @@ export async function createProductAction(_prev: FormState, formData: FormData):
   const type = formData.get('type');
   const price = parsePrice(formData);
   if (name.length < 2) return { error: 'Escribí el nombre del producto.' };
-  if (type !== 'buzo' && type !== 'canguro') return { error: 'Elegí el tipo de prenda.' };
+  if (typeof type !== 'string' || !(await listCategories()).some((c) => c.slug === type)) return { error: 'Elegí la categoría.' };
   if (price === null) return { error: 'El precio tiene que ser un número entero mayor que 0.' };
-  await createProduct({ name, shortName, type: type as ProductType, price, description: text(formData, 'description', 1000) });
+  await createProduct({ name, shortName, type, price, description: text(formData, 'description', 1000) });
   await refreshCatalog();
   return { ok: `Creado "${name}". Agregale colores con foto y marcalo visible para que aparezca en la tienda.` };
 }
@@ -247,4 +253,80 @@ export async function deleteReviewAction(id: number): Promise<FormState> {
   updateTag('resenas');
   revalidatePath('/admin/resenas');
   return { ok: 'Borrada.' };
+}
+
+// ───────────── Categorías ─────────────
+
+/** "s, m , xl" → ["S", "M", "XL"]. Los talles de hasta tres letras van en mayúscula. */
+function parseSizes(formData: FormData): string[] | string {
+  const sizes = [
+    ...new Set(
+      text(formData, 'sizes', 200)
+        .split(/[,;\n]/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => (x.length <= 3 ? x.toUpperCase() : x)),
+    ),
+  ];
+  if (sizes.length === 0) return 'Escribí al menos un talle (por ejemplo "S, M, L" o "Único").';
+  if (sizes.length > 8) return 'Pueden ser hasta 8 talles.';
+  if (sizes.some((x) => x.length > 12 || x.includes(':'))) return 'Cada talle puede tener hasta 12 letras y sin ":".';
+  return sizes;
+}
+
+/** Filas de la guía de talles: chart_label_0, chart_0_S, chart_0_M... */
+function parseChart(formData: FormData, sizes: string[]): SizeChartRow[] | string {
+  const rows: SizeChartRow[] = [];
+  for (let i = 0; i < 10; i++) {
+    const label = text(formData, `chart_label_${i}`, 40);
+    if (!label) continue;
+    const values: Record<string, number | null> = {};
+    for (const size of sizes) {
+      const raw = text(formData, `chart_${i}_${size}`, 10).replace(',', '.');
+      if (!raw) {
+        values[size] = null;
+        continue;
+      }
+      const n = Number(raw);
+      if (!(n > 0 && n < 1000)) return `Revisá la medida "${label}" del talle ${size}: tiene que ser un número en cm.`;
+      values[size] = Math.round(n * 10) / 10;
+    }
+    rows.push({ label, values });
+  }
+  return rows;
+}
+
+export async function createCategoryAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = text(formData, 'name', 60);
+  const plural = text(formData, 'plural', 40);
+  if (name.length < 2 || plural.length < 2) return { error: 'Escribí el nombre de una prenda y el título de la sección.' };
+  const sizes = parseSizes(formData);
+  if (typeof sizes === 'string') return { error: sizes };
+  if ((await createCategory({ name, plural, sizes })) === 'repetido') return { error: `Ya hay una categoría "${plural}".` };
+  await refreshCatalog();
+  return { ok: `Creada "${plural}". Ya la podés elegir al crear un producto; aparece en la tienda cuando tenga uno visible.` };
+}
+
+export async function categoryAction(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = text(formData, 'name', 60);
+  const plural = text(formData, 'plural', 40);
+  if (name.length < 2 || plural.length < 2) return { error: 'Escribí el nombre de una prenda y el título de la sección.' };
+  const sizes = parseSizes(formData);
+  if (typeof sizes === 'string') return { error: sizes };
+  const chart = parseChart(formData, sizes);
+  if (typeof chart === 'string') return { error: chart };
+  const position = Number(formData.get('position'));
+  await updateCategory(slug, { name, plural, sizes, size_chart: chart, position: Number.isInteger(position) ? position : 0 });
+  await refreshCatalog();
+  return { ok: 'Guardado. La tienda lo muestra en unos segundos.' };
+}
+
+export async function deleteCategoryAction(slug: string): Promise<FormState> {
+  await requireAdmin();
+  if ((await deleteCategory(slug)) === 'con_productos')
+    return { error: 'Esta categoría tiene productos. Pasalos a otra categoría o borralos antes.' };
+  await refreshCatalog();
+  return { ok: 'Categoría borrada.' };
 }

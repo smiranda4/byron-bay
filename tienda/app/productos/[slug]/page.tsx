@@ -5,8 +5,8 @@ import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import ProductDetail from '@/components/ProductDetail';
 import ProductReviews from '@/components/ProductReviews';
-import { relatedCards, type Product } from '@/lib/catalog';
-import { getProduct, getProducts } from '@/lib/products';
+import { relatedCards, type Category, type Product } from '@/lib/catalog';
+import { getCategories, getProduct, getProducts } from '@/lib/products';
 import { getProductReviews } from '@/lib/reviews';
 import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data';
 
@@ -51,14 +51,15 @@ function ProductSkeleton() {
 async function ProductContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
+  const sizeGuide = (await getCategories()).find((c) => c.slug === product.type);
 
   // El color de la URL (?color=) se resuelve por pedido; mientras, se muestra la
   // ficha sin foto para no precargar ni mostrar la foto de otro color.
   return (
     <>
       <ProductStructuredData product={product} />
-      <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} loading />}>
-        <WithColor product={product} searchParams={searchParams} />
+      <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} sizeGuide={sizeGuide} loading />}>
+        <WithColor product={product} sizeGuide={sizeGuide} searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -75,7 +76,7 @@ async function ProductStructuredData({ product }: { product: Product }) {
   );
 }
 
-async function WithColor({ product, searchParams }: { product: Product; searchParams: SearchParams }) {
+async function WithColor({ product, sizeGuide, searchParams }: { product: Product; sizeGuide?: Category; searchParams: SearchParams }) {
   const { color } = await searchParams;
   const initialColor = product.colors.find((c) => c.slug === color)?.slug ?? product.colors[0].slug;
   const [products, reviews] = await Promise.all([getProducts(), getProductReviews(product.slug)]);
@@ -86,6 +87,7 @@ async function WithColor({ product, searchParams }: { product: Product; searchPa
         key={product.slug}
         product={product}
         initialColor={initialColor}
+        sizeGuide={sizeGuide}
         rating={reviews.count ? { average: reviews.average, count: reviews.count } : undefined}
       />
       <ProductReviews data={reviews} />

@@ -1,4 +1,4 @@
-import { SIZES, variantId, type Product, type ProductColor, type Size } from './catalog';
+import { variantId, type Product, type ProductColor, type Size } from './catalog';
 import type { ProductReviews } from './reviews';
 import { SITE, siteUrl } from './site';
 
@@ -21,7 +21,7 @@ export type Variant = { product: Product; color: ProductColor; size: Size; stock
 
 /** Cada combinación de color y talle es una prenda distinta para Google y Meta. */
 export function productVariants(product: Product): Variant[] {
-  return product.colors.flatMap((color) => SIZES.map((size) => ({ product, color, size, stock: color.stock[size] })));
+  return product.colors.flatMap((color) => product.sizes.map((size) => ({ product, color, size, stock: color.stock[size] })));
 }
 
 export function variantTitle({ product, color, size }: Variant): string {
