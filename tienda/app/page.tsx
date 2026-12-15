@@ -1,22 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import ProductCard from '@/components/ProductCard';
+import HomeCollection from '@/components/HomeCollection';
 import SizeGuide from '@/components/SizeGuide';
 import { formatPrice } from '@/lib/format';
-import { categoriesWithProducts } from '@/lib/catalog';
+import { categoriesWithProducts, totalStock } from '@/lib/catalog';
 import { getCategories, getProducts } from '@/lib/products';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { MERCADO_PAGO, SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/structured-data';
 
-// Las cuatro tarjetas de la portada, como en el diseño.
-const FEATURED = [
-  { slug: 'hoodie-canguro', color: 'negro' },
-  { slug: 'hoodie-canguro', color: 'cacao' },
-  { slug: 'buzo-crew-neck', color: 'beige' },
-  { slug: 'buzo-crew-neck', color: 'gris' },
-];
 
 const IG_POSTS = [
   { src: '/img/detalles-crew.jpg', alt: 'Post de Instagram: los detalles del buzo' },
@@ -27,10 +20,12 @@ const IG_POSTS = [
 export default async function Home() {
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   const onSale = categoriesWithProducts(categories, products);
-  const featured = FEATURED.flatMap(({ slug, color }) => {
-    const product = products.find((p) => p.slug === slug);
-    return product ? [{ product, color }] : [];
-  });
+  // Una tarjeta por color, alternando productos (primero un color de cada
+  // uno, después el segundo color de cada uno...) y con los agotados al final.
+  const cards = products
+    .flatMap((product) => product.colors.map((color, round) => ({ product, color, round })))
+    .sort((a, b) => Number(totalStock(a.color) === 0) - Number(totalStock(b.color) === 0) || a.round - b.round)
+    .map(({ product, color }) => ({ product, colorSlug: color.slug }));
 
   return (
     <>
@@ -58,26 +53,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="collection" id="coleccion">
-        <div className="collection__head">
-          <h2 className="h2">La colección</h2>
-          <div className="filters">
-            <Link className="chip is-active" href="/productos">
-              Todo
-            </Link>
-            {onSale.map((c) => (
-              <Link key={c.slug} className="chip" href={`/productos?tipo=${c.slug}`}>
-                {c.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <div className="products">
-          {featured.map(({ product, color }, i) => (
-            <ProductCard key={`${product.slug}-${color}`} product={product} initialColor={color} priority={i < 2} />
-          ))}
-        </div>
-      </section>
+      <HomeCollection cards={cards} categories={onSale.map((c) => ({ slug: c.slug, name: c.name }))} />
 
       <section className="perks" aria-label="Beneficios">
         <div className="perk">
