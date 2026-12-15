@@ -11,7 +11,7 @@ import TrackEvent from './TrackEvent';
 import { track } from '@/lib/analytics';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
-import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
+import { variantId, type Category, type Product, type Size } from '@/lib/catalog';
 import { MERCADO_PAGO, SITE, whatsappUrl } from '@/lib/site';
 
 export default function ProductDetail({
@@ -19,9 +19,12 @@ export default function ProductDetail({
   initialColor,
   loading = false,
   rating,
+  sizeGuide,
 }: {
   product: Product;
   initialColor: string;
+  /** La categoría del producto, con su guía de talles (si tiene medidas cargadas). */
+  sizeGuide?: Category;
   rating?: { average: number; count: number };
   /** Mientras llega el color de la URL: sin foto, para no mostrar otro color. */
   loading?: boolean;
@@ -106,7 +109,7 @@ export default function ProductDetail({
         <div className="pdp__field">
           <span className="pdp__label">Talle</span>
           <div className="sizes-picker" role="radiogroup" aria-label="Talle">
-            {SIZES.map((s) => {
+            {product.sizes.map((s) => {
               const out = color.stock[s] === 0;
               return (
                 <button
@@ -159,11 +162,13 @@ export default function ProductDetail({
           ))}
         </dl>
 
-        <details className="pdp__accordion">
-          <summary>Guía de talles</summary>
-          <p>Medidas de la prenda apoyada en plano. Si te gusta más al cuerpo, pedí un talle menos.</p>
-          <SizeGuide initialType={product.type} />
-        </details>
+        {sizeGuide && sizeGuide.chart.length > 0 && (
+          <details className="pdp__accordion">
+            <summary>Guía de talles</summary>
+            <p>Medidas de la prenda apoyada en plano. Si te gusta más al cuerpo, pedí un talle menos.</p>
+            <SizeGuide categories={[sizeGuide]} />
+          </details>
+        )}
         <details className="pdp__accordion">
           <summary>Envíos y cambios</summary>
           <p>Envíos a todo Uruguay. Te avisamos cuando sale tu pedido. ¿Dudas con el talle? Escribinos antes de comprar.</p>

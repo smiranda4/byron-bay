@@ -4,7 +4,8 @@ import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import SizeGuide from '@/components/SizeGuide';
 import { formatPrice } from '@/lib/format';
-import { getProducts } from '@/lib/products';
+import { categoriesWithProducts } from '@/lib/catalog';
+import { getCategories, getProducts } from '@/lib/products';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { MERCADO_PAGO, SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/structured-data';
@@ -24,7 +25,8 @@ const IG_POSTS = [
 ];
 
 export default async function Home() {
-  const products = await getProducts();
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const onSale = categoriesWithProducts(categories, products);
   const featured = FEATURED.flatMap(({ slug, color }) => {
     const product = products.find((p) => p.slug === slug);
     return product ? [{ product, color }] : [];
@@ -63,12 +65,11 @@ export default async function Home() {
             <Link className="chip is-active" href="/productos">
               Todo
             </Link>
-            <Link className="chip" href="/productos?tipo=buzo">
-              Buzo / Crew neck
-            </Link>
-            <Link className="chip" href="/productos?tipo=canguro">
-              Hoodie / Canguro
-            </Link>
+            {onSale.map((c) => (
+              <Link key={c.slug} className="chip" href={`/productos?tipo=${c.slug}`}>
+                {c.name}
+              </Link>
+            ))}
           </div>
         </div>
         <div className="products">
@@ -111,7 +112,7 @@ export default async function Home() {
           <h2 className="sizes__title-mobile">¿Qué talle soy?</h2>
           <p className="sizes__text">Medidas de la prenda apoyada en plano. Si te gusta más al cuerpo, pedí un talle menos.</p>
         </div>
-        <SizeGuide compactOnMobile />
+        <SizeGuide categories={onSale} compactOnMobile />
       </section>
 
       <section className="story" id="nosotros">

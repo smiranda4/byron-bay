@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import NewsletterForm from './NewsletterForm';
-import { PRODUCT_TYPES } from '@/lib/catalog';
+import { categoriesWithProducts } from '@/lib/catalog';
+import { getCategories, getProducts } from '@/lib/products';
 import { SITE, whatsappUrl } from '@/lib/site';
 
-export default function Footer() {
+export default async function Footer() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   return (
     <footer className="footer">
       <div className="footer__brand">
@@ -15,9 +17,9 @@ export default function Footer() {
       </div>
       <div className="footer__col">
         <span className="footer__label">Tienda</span>
-        {PRODUCT_TYPES.map((t) => (
-          <Link key={t.type} href={`/productos?tipo=${t.type}`}>
-            {t.label}
+        {categoriesWithProducts(categories, products).map((c) => (
+          <Link key={c.slug} href={`/productos?tipo=${c.slug}`}>
+            {c.name}
           </Link>
         ))}
         <Link href="/talles">Guía de talles</Link>

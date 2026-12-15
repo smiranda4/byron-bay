@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { stockAlertAction } from '@/app/productos/actions';
-import { SIZES, variantId, type Product, type ProductColor, type Size } from '@/lib/catalog';
+import { variantId, type Product, type ProductColor, type Size } from '@/lib/catalog';
 
 /** "Avisame cuando vuelva" para los talles agotados del color elegido. */
 export default function StockAlert({ product, color }: { product: Product; color: ProductColor }) {
-  const out = SIZES.filter((s) => color.stock[s] === 0);
+  const out = product.sizes.filter((s) => color.stock[s] === 0);
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<Size | ''>('');
   const [email, setEmail] = useState('');

@@ -1,5 +1,6 @@
 import 'server-only';
-import { SIZES, type ProductType } from './catalog';
+import { DEFAULT_SIZES, type Category, type SizeChartRow } from './catalog';
+import { EXAMPLE_CATEGORIES } from './catalog-example';
 import type { Order } from './orders';
 import { waitingByVariant } from './stock-alerts';
 import { deletePhoto, uploadPhoto } from './storage';
@@ -106,7 +107,9 @@ export async function cancelOrder(id: string): Promise<void> {
 
 export type AdminProduct = {
   slug: string;
-  type: ProductType;
+  type: string;
+  /** Talles de su categoría, en orden. */
+  sizes: string[];
   name: string;
   short_name: string;
   description: string;
@@ -122,23 +125,113 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     .select('slug, type, name, short_name, description, price, badge, active, position, product_colors (slug, name, hex, image, position, variants (id, size, stock))')
     .order('position');
   if (error) throw new Error(`No se pudieron leer los productos: ${error.message}`);
-  const waiting = await waitingByVariant();
-  type Row = Omit<AdminProduct, 'colors'> & {
+  const [waiting, categories] = await Promise.all([waitingByVariant(), listCategories()]);
+  type Row = Omit<AdminProduct, 'colors' | 'sizes'> & {
     product_colors: (Omit<AdminProduct['colors'][number], 'variants'> & { position: number; variants: { id: string; size: string; stock: number }[] })[];
   };
-  return (data as Row[]).map(({ product_colors, ...p }) => ({
-    ...p,
-    colors: [...product_colors]
-      .sort((a, b) => a.position - b.position)
-      .map((c) => ({
-        ...c,
-        variants: [...c.variants].sort((a, b) => sizeIndex(a.size) - sizeIndex(b.size)).map((v) => ({ ...v, waiting: waiting.get(v.id) ?? 0 })),
-      })),
+  return (data as Row[]).map(({ product_colors, ...p }) => {
+    const sizes = categories.find((c) => c.slug === p.type)?.sizes ?? DEFAULT_SIZES;
+    return {
+      ...p,
+      sizes,
+      colors: [...product_colors]
+        .sort((a, b) => a.position - b.position)
+        .map((c) => ({
+          ...c,
+          // Una celda por talle de la categoría, en su orden (los talles quitados no se muestran).
+          variants: sizes.flatMap((size) => {
+            const v = c.variants.find((x) => x.size === size);
+            return v ? [{ ...v, waiting: waiting.get(v.id) ?? 0 }] : [];
+          }),
+        })),
+    };
+  });
+}
+
+// ───────────── Categorías ─────────────
+
+export type AdminCategory = Category & { position: number; products: number };
+
+/** Categorías en orden, con cuántos productos tiene cada una. */
+export async function listCategories(): Promise<AdminCategory[]> {
+  const db = supabaseAdmin();
+  const [{ data, error }, { data: products, error: e2 }] = await Promise.all([
+    db.from('categories').select('slug, name, plural, sizes, size_chart, position').order('position').order('created_at'),
+    db.from('products').select('type'),
+  ]);
+  if (e2) throw new Error(`No se pudieron leer los productos: ${e2.message}`);
+  const count = (slug: string) => products.filter((p) => p.type === slug).length;
+  if (error) {
+    // Sin la migración 0009: las dos de siempre, para que el admin siga andando.
+    console.error(`Categorías de ejemplo (falta la migración 0009?): ${error.message}`);
+    return EXAMPLE_CATEGORIES.map((c, i) => ({ ...c, position: i, products: count(c.slug) }));
+  }
+  type Row = { slug: string; name: string; plural: string; sizes: string[]; size_chart: SizeChartRow[]; position: number };
+  return (data as Row[]).map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    plural: c.plural,
+    sizes: c.sizes,
+    chart: c.size_chart ?? [],
+    position: c.position,
+    products: count(c.slug),
   }));
 }
 
-function sizeIndex(size: string): number {
-  return (SIZES as readonly string[]).indexOf(size);
+export async function createCategory(input: { name: string; plural: string; sizes: string[] }): Promise<'ok' | 'repetido'> {
+  const db = supabaseAdmin();
+  const slug = slugify(input.plural).slice(0, 40) || 'categoria';
+  const { data: existing, error } = await db.from('categories').select('slug, position');
+  if (error) throw new Error(`No se pudieron leer las categorías (¿corriste la migración 0009?): ${error.message}`);
+  if (existing.some((c) => c.slug === slug)) return 'repetido';
+  const position = existing.reduce((max, c) => Math.max(max, (c.position as number) + 1), 0);
+  const { error: insertError } = await db.from('categories').insert({ slug, name: input.name, plural: input.plural, sizes: input.sizes, position });
+  if (insertError) throw new Error(`No se pudo crear la categoría: ${insertError.message}`);
+  return 'ok';
+}
+
+export async function updateCategory(
+  slug: string,
+  changes: { name: string; plural: string; sizes: string[]; size_chart: SizeChartRow[]; position: number },
+): Promise<void> {
+  const db = supabaseAdmin();
+  const { error } = await db.from('categories').update(changes).eq('slug', slug);
+  if (error) throw new Error(`No se pudo guardar la categoría: ${error.message}`);
+  const { data: products, error: e2 } = await db.from('products').select('slug').eq('type', slug);
+  if (e2) throw new Error(`No se pudieron leer los productos: ${e2.message}`);
+  for (const p of products) await ensureVariants(p.slug as string, changes.sizes);
+}
+
+export async function deleteCategory(slug: string): Promise<'ok' | 'con_productos'> {
+  const db = supabaseAdmin();
+  const { count, error } = await db.from('products').select('slug', { count: 'exact', head: true }).eq('type', slug);
+  if (error) throw new Error(`No se pudieron revisar los productos: ${error.message}`);
+  if ((count ?? 0) > 0) return 'con_productos';
+  const { error: e2 } = await db.from('categories').delete().eq('slug', slug);
+  if (e2) throw new Error(`No se pudo borrar la categoría: ${e2.message}`);
+  return 'ok';
+}
+
+/**
+ * Crea con stock 0 los talles que le falten a cada color del producto (por
+ * ejemplo, al sumar el talle L a la categoría o cambiar el producto de categoría).
+ */
+async function ensureVariants(productSlug: string, sizes: string[]): Promise<void> {
+  const db = supabaseAdmin();
+  const { data: colors, error } = await db.from('product_colors').select('slug').eq('product_slug', productSlug);
+  if (error) throw new Error(`No se pudieron leer los colores: ${error.message}`);
+  const rows = colors.flatMap((c) =>
+    sizes.map((size) => ({ id: `${productSlug}:${c.slug}:${size}`, product_slug: productSlug, color_slug: c.slug as string, size, stock: 0 })),
+  );
+  if (rows.length === 0) return;
+  const { error: e2 } = await db.from('variants').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+  if (e2) throw new Error(`No se pudieron crear los talles: ${e2.message}`);
+}
+
+async function categorySizes(type: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin().from('categories').select('sizes').eq('slug', type).maybeSingle();
+  if (error) throw new Error(`No se pudo leer la categoría: ${error.message}`);
+  return (data?.sizes as string[] | undefined) ?? DEFAULT_SIZES;
 }
 
 /** "099 123 456" → "59899123456", para abrir WhatsApp con el cliente. */
@@ -151,10 +244,11 @@ export function uyWhatsapp(phone: string): string {
 
 export async function updateProduct(
   slug: string,
-  changes: { name: string; short_name: string; description: string; price: number; badge: string | null; active: boolean },
+  changes: { type: string; name: string; short_name: string; description: string; price: number; badge: string | null; active: boolean },
   stock: { id: string; stock: number }[],
 ): Promise<void> {
   const db = supabaseAdmin();
+  await ensureVariants(slug, await categorySizes(changes.type));
   const { error } = await db
     .from('products')
     .update({ ...changes, updated_at: new Date().toISOString() })
@@ -181,7 +275,7 @@ function slugify(text: string): string {
 export async function createProduct(input: {
   name: string;
   shortName: string;
-  type: ProductType;
+  type: string;
   price: number;
   description: string;
 }): Promise<string> {
@@ -226,6 +320,9 @@ export async function addColor(productSlug: string, input: { name: string; hex: 
   if (error) throw new Error(`No se pudieron leer los colores: ${error.message}`);
   if (colors.some((c) => c.slug === colorSlug)) return 'repetido';
   const position = colors.reduce((max, c) => Math.max(max, (c.position as number) + 1), 0);
+  const { data: product, error: productError } = await db.from('products').select('type').eq('slug', productSlug).single();
+  if (productError) throw new Error(`No se encontró el producto: ${productError.message}`);
+  const productType = product.type as string;
 
   const image = await uploadPhoto(productSlug, colorSlug, input.photo);
   const { error: colorError } = await db
@@ -236,7 +333,7 @@ export async function addColor(productSlug: string, input: { name: string; hex: 
     throw new Error(`No se pudo agregar el color: ${colorError.message}`);
   }
   const { error: variantsError } = await db.from('variants').insert(
-    SIZES.map((size) => ({ id: `${productSlug}:${colorSlug}:${size}`, product_slug: productSlug, color_slug: colorSlug, size, stock: 0 })),
+    (await categorySizes(productType)).map((size) => ({ id: `${productSlug}:${colorSlug}:${size}`, product_slug: productSlug, color_slug: colorSlug, size, stock: 0 })),
   );
   if (variantsError) throw new Error(`No se pudieron crear los talles: ${variantsError.message}`);
   return 'ok';

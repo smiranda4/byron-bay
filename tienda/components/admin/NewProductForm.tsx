@@ -4,7 +4,7 @@ import { useActionState, useRef } from 'react';
 import { createProductAction, type FormState } from '@/app/admin/actions';
 import ActionMessage from './ActionMessage';
 
-export default function NewProductForm() {
+export default function NewProductForm({ categories }: { categories: { slug: string; plural: string }[] }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     const result = await createProductAction(prev, formData);
@@ -27,10 +27,13 @@ export default function NewProductForm() {
               <input name="short_name" maxLength={40} placeholder="Ej.: Cuello alto" />
             </label>
             <label className="checkout__field">
-              <span className="pdp__label">Tipo (para la guía de talles)</span>
-              <select name="type" defaultValue="buzo">
-                <option value="buzo">Buzo (sin capucha)</option>
-                <option value="canguro">Canguro (con capucha)</option>
+              <span className="pdp__label">Categoría</span>
+              <select name="type" defaultValue={categories[0]?.slug} required>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.plural}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="checkout__field">

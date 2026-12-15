@@ -6,7 +6,7 @@ import { useState } from 'react';
 import FavoriteButton from './FavoriteButton';
 import Swatches from './Swatches';
 import { formatPrice } from '@/lib/format';
-import { SIZES, totalStock, type Product } from '@/lib/catalog';
+import { totalStock, type Product } from '@/lib/catalog';
 
 export default function ProductCard({
   product,
@@ -22,7 +22,7 @@ export default function ProductCard({
   const [colorSlug, setColorSlug] = useState(initialColor ?? product.colors[0].slug);
   const color = product.colors.find((c) => c.slug === colorSlug) ?? product.colors[0];
   const soldOut = totalStock(color) === 0;
-  const sizes = SIZES.filter((s) => color.stock[s] > 0);
+  const sizes = product.sizes.filter((s) => color.stock[s] > 0);
   const href = `/productos/${product.slug}?color=${color.slug}`;
 
   return (

@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import SizeGuide from '@/components/SizeGuide';
+import { categoriesWithProducts } from '@/lib/catalog';
+import { getCategories, getProducts } from '@/lib/products';
 
 export const metadata: Metadata = {
   title: 'Guía de talles',
-  description: 'Medidas del buzo y el canguro Byron Bay en talles S y M.',
+  description: 'Medidas de cada prenda Byron Bay, talle por talle.',
 };
 
-export default function SizesPage() {
+export default async function SizesPage() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
   return (
     <section className="sizes sizes--page">
       <div className="sizes__intro">
@@ -17,7 +20,7 @@ export default function SizesPage() {
           con la tabla. Si te gusta más al cuerpo, pedí un talle menos.
         </p>
       </div>
-      <SizeGuide />
+      <SizeGuide categories={categoriesWithProducts(categories, products)} />
     </section>
   );
 }

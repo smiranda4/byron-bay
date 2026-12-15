@@ -47,6 +47,8 @@ Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-exam
 
 Los precios y el stock se cambian desde el panel de admin (`/admin`) o en **Table Editor** de Supabase. Desde Table Editor la tienda los toma en hasta un minuto.
 
+**Categorías** (buzos, hoodies, remeras, gorros…): se crean en el admin, en **Categorías**, cada una con sus talles (ej. `S, M, L` o `Único`) y su guía de medidas. El menú Pilchas, los filtros, el pie y la guía de talles las muestran solas cuando tienen al menos un producto visible. Necesita la migración `0009_categorias.sql`; sin ella la tienda sigue con buzos y hoodies en S y M.
+
 El stock se descuenta recién cuando un pago se aprueba, con la función `confirm_order_paid`: descuenta todo el pedido junto, no lo hace dos veces si Mercado Pago avisa dos veces, y si un talle ya no alcanza no descuenta nada.
 
 ## Checkout
@@ -110,7 +112,7 @@ Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `
 
 ## Antes de publicar (en este orden)
 
-1. Corré en Supabase todas las migraciones, incluida `0008_seguridad.sql` (freno contra el spam y privacidad de las reseñas). Sin ella la tienda anda igual, pero el freno solo cuenta en la memoria de cada servidor.
+1. Corré en Supabase todas las migraciones, incluidas `0008_seguridad.sql` (freno contra el spam y privacidad de las reseñas; sin ella el freno solo cuenta en la memoria de cada servidor) y `0009_categorias.sql` (categorías y talles desde el admin).
 2. Cambiá (rotá) la clave secreta de Supabase **antes** de mandar el primer mail del newsletter: los links de baja se firman con esa clave, y si la cambiás después, los links que ya mandaste dejan de andar.
 3. Cargá todas las variables en Vercel (sobre todo `ADMIN_PASSWORD`, con una contraseña larga) **antes** de la primera publicación. Si falta, las descargas de Excel del admin quedan trabadas hasta volver a publicar.
 
