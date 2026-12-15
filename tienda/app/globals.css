@@ -759,3 +759,8 @@ body.no-scroll { overflow: hidden; }
 .order__dot { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--arena); border: 2px solid var(--linea); }
 .order__timeline li.is-done .order__dot { background: var(--negro); border-color: var(--negro); }
 .order__timeline li:last-child::before { right: auto; width: 14px; }
+.free-ship { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.free-ship__text { font-size: 14px; line-height: 1.4; }
+.free-ship__text strong { font-weight: 600; }
+.free-ship__track { height: 6px; background: var(--linea); overflow: hidden; }
+.free-ship__fill { height: 100%; background: var(--negro); transition: width .3s ease; }
