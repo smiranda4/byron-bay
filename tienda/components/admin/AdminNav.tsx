@@ -7,6 +7,7 @@ const TABS = [
   { key: 'productos', label: 'Productos' },
   { key: 'cupones', label: 'Cupones' },
   { key: 'resenas', label: 'Reseñas' },
+  { key: 'newsletter', label: 'Newsletter' },
   { key: 'arrepentimientos', label: 'Arrepentimientos' },
 ] as const;
 
