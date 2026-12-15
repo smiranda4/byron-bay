@@ -1,0 +1,63 @@
+import type { Metadata } from 'next';
+import Pending from '@/components/Pending';
+import { BUSINESS } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: 'Privacidad',
+  description: 'Qué datos guardamos cuando comprás en Byron Bay y para qué los usamos.',
+};
+
+export default function PrivacyPage() {
+  return (
+    <article className="legal">
+      <p className="eyebrow">Ayuda</p>
+      <h1 className="h2">Privacidad</h1>
+
+      <section>
+        <h2>Qué datos guardamos</h2>
+        <p>
+          Cuando hacés un pedido guardamos tu nombre, email, celular y, si elegís envío, la dirección. No guardamos datos de tarjetas:
+          los pagos los procesa Mercado Pago.
+        </p>
+        <p>
+          El carrito queda guardado solo en tu navegador, para que no se pierda si recargás la página. No usamos cookies de publicidad
+          ni de seguimiento.
+        </p>
+      </section>
+
+      <section>
+        <h2>Para qué los usamos</h2>
+        <ul>
+          <li>Preparar y enviar tu pedido, y avisarte cómo va.</li>
+          <li>Responder consultas, cambios y devoluciones.</li>
+          <li>Cumplir con obligaciones legales, como la facturación.</li>
+        </ul>
+        <p>No vendemos ni compartimos tus datos con nadie, salvo la agencia de envíos que lleva tu pedido.</p>
+      </section>
+
+      <section>
+        <h2>Dónde se guardan</h2>
+        <p>
+          Los pedidos se guardan en Supabase, un servicio de base de datos con servidores en San Pablo, Brasil. Los conservamos mientras
+          lo exijan las normas de facturación y después los borramos.
+        </p>
+      </section>
+
+      <section>
+        <h2>Tus derechos</h2>
+        <p>
+          Según la Ley 18.331 de protección de datos personales, podés pedirnos ver, corregir o borrar tus datos. Escribinos a{' '}
+          <Pending value={BUSINESS.email} /> y te respondemos dentro de los 5 días hábiles. Si no quedás conforme, podés recurrir a la
+          Unidad Reguladora y de Control de Datos Personales (URCDP).
+        </p>
+      </section>
+
+      <section>
+        <h2>Responsable</h2>
+        <p>
+          <Pending value={BUSINESS.legalName} /> · RUT <Pending value={BUSINESS.rut} /> · <Pending value={BUSINESS.address} />
+        </p>
+      </section>
+    </article>
+  );
+}

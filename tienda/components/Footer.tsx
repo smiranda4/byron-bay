@@ -25,10 +25,16 @@ export default function Footer() {
         <a href={SITE.instagram} target="_blank" rel="noopener">
           Mensaje por Instagram
         </a>
+        <Link href="/cambios-y-devoluciones">Cambios y devoluciones</Link>
+        <Link href="/privacidad">Privacidad</Link>
       </div>
       <div className="footer__col">
         <span className="footer__label">Novedades</span>
         <span>Enterate primero de cada drop siguiéndonos en Instagram.</span>
+        {/* Obligatorio desde el 1/1/2027: visible y destacado desde la portada. */}
+        <Link href="/arrepentimiento" className="footer__withdraw">
+          Botón de arrepentimiento
+        </Link>
       </div>
     </footer>
   );
