@@ -9,8 +9,15 @@ import { cart, cartCount, useCart } from '@/lib/cart';
 import { useFavorites } from '@/lib/favorites';
 import { formatPrice } from '@/lib/format';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
+import { MERCADO_PAGO } from '@/lib/site';
 
 const SHIPPING_LINE = FREE_SHIPPING_FROM > 0 ? `Envío gratis desde ${formatPrice(FREE_SHIPPING_FROM)}` : 'Envíos a todo Uruguay';
+// Barra de arriba: la versión larga (compu) y la corta (celular).
+const TOPBAR = MERCADO_PAGO
+  ? { full: `${SHIPPING_LINE} · Hasta 12 cuotas con Mercado Pago`, short: `${SHIPPING_LINE} · 12 cuotas` }
+  : FREE_SHIPPING_FROM > 0
+    ? { full: `${SHIPPING_LINE} · Envíos a todo Uruguay`, short: SHIPPING_LINE }
+    : { full: 'Envíos a todo Uruguay · Retiro sin costo', short: 'Envíos a todo Uruguay' };
 
 const LINKS = [
   { href: '/talles', label: 'Talles' },
@@ -96,8 +103,8 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
   return (
     <>
       <div className="topbar">
-        <span className="topbar__full">{SHIPPING_LINE} · Hasta 12 cuotas con Mercado Pago</span>
-        <span className="topbar__short">{SHIPPING_LINE} · 12 cuotas</span>
+        <span className="topbar__full">{TOPBAR.full}</span>
+        <span className="topbar__short">{TOPBAR.short}</span>
       </div>
       <header className={`nav${menuOpen ? ' is-open' : ''}`} ref={headerRef}>
         <button

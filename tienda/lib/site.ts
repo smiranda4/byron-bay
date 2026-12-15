@@ -8,6 +8,13 @@ export const SITE = {
   whatsappText: 'Hola! Quería hacer un pedido.',
 };
 
+/**
+ * Cobro con Mercado Pago. Mientras esté en false, la web no promete cuotas
+ * ni pago con tarjeta: el pago se coordina por WhatsApp después del pedido.
+ * Pasarlo a true cuando Mercado Pago esté conectado.
+ */
+export const MERCADO_PAGO = false;
+
 export function whatsappUrl(text: string = SITE.whatsappText): string {
   if (!SITE.whatsappNumber) return SITE.instagram;
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(text)}`;

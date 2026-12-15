@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: '%s · Byron Bay',
   },
   description:
-    'Buzos y canguros oversize unisex con el logo bordado. Hechos por dos hermanos en Uruguay. Envíos a todo el país y hasta 12 cuotas.',
+    'Buzos y canguros oversize unisex con el logo bordado. Hechos por dos hermanos en Uruguay. Envíos a todo el país.',
   // La vista previa al compartir el link por WhatsApp o Instagram. La imagen
   // general es app/opengraph-image.jpg; cada ficha usa la foto del producto.
   openGraph: { type: 'website', siteName: 'Byron Bay', locale: 'es_UY' },

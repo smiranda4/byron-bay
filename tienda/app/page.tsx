@@ -6,7 +6,7 @@ import SizeGuide from '@/components/SizeGuide';
 import { formatPrice } from '@/lib/format';
 import { getProducts } from '@/lib/products';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
-import { SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
+import { MERCADO_PAGO, SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/structured-data';
 
 // Las cuatro tarjetas de la portada, como en el diseño.
@@ -83,10 +83,17 @@ export default async function Home() {
           <h3 className="perk__title">Envíos a todo el país</h3>
           <p>{FREE_SHIPPING_FROM > 0 ? `Gratis desde ${formatPrice(FREE_SHIPPING_FROM)}. ` : ''}Te avisamos cuando sale tu pedido.</p>
         </div>
-        <div className="perk">
-          <h3 className="perk__title">Hasta 12 cuotas</h3>
-          <p>Pagás seguro con Mercado Pago.</p>
-        </div>
+        {MERCADO_PAGO ? (
+          <div className="perk">
+            <h3 className="perk__title">Hasta 12 cuotas</h3>
+            <p>Pagás seguro con Mercado Pago.</p>
+          </div>
+        ) : (
+          <div className="perk">
+            <h3 className="perk__title">Retiro sin costo</h3>
+            <p>Coordinamos por WhatsApp el lugar y el horario.</p>
+          </div>
+        )}
         <div className="perk">
           <h3 className="perk__title">
             <a href={whatsappUrl()} target="_blank" rel="noopener">

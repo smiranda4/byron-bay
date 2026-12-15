@@ -12,7 +12,7 @@ import { track } from '@/lib/analytics';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { SIZES, variantId, type Product, type Size } from '@/lib/catalog';
-import { SITE, whatsappUrl } from '@/lib/site';
+import { MERCADO_PAGO, SITE, whatsappUrl } from '@/lib/site';
 
 export default function ProductDetail({
   product,
@@ -94,7 +94,7 @@ export default function ProductDetail({
             <Stars value={rating.average} /> {rating.count} {rating.count === 1 ? 'reseña' : 'reseñas'}
           </a>
         )}
-        <p className="pdp__installments">Hasta 12 cuotas con Mercado Pago</p>
+        {MERCADO_PAGO && <p className="pdp__installments">Hasta 12 cuotas con Mercado Pago</p>}
 
         <div className="pdp__field">
           <span className="pdp__label">
