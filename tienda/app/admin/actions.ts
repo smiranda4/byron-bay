@@ -51,7 +51,7 @@ function photo(formData: FormData): File | null {
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const attempt = String(formData.get('password') ?? '');
   if (!(await logIn(attempt))) return { error: 'Contraseña incorrecta.' };
-  redirect('/admin/pedidos');
+  redirect('/admin/resumen');
 }
 
 export async function logoutAction(): Promise<void> {

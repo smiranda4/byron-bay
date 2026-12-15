@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { logoutAction } from '@/app/admin/actions';
 
 const TABS = [
+  { key: 'resumen', label: 'Resumen' },
   { key: 'pedidos', label: 'Pedidos' },
   { key: 'productos', label: 'Productos' },
   { key: 'cupones', label: 'Cupones' },
