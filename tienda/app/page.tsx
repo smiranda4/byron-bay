@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import SizeGuide from '@/components/SizeGuide';
 import { formatPrice } from '@/lib/format';
 import { getProducts } from '@/lib/products';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
+import { organizationJsonLd } from '@/lib/structured-data';
 
 // Las cuatro tarjetas de la portada, como en el diseño.
 const FEATURED = [
@@ -30,6 +32,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <section className="hero">
         <div className="hero__media">
           {/* Reemplazar por la foto hero real: los dos con hoodies, playa o rambla. */}

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import ProductDetail from '@/components/ProductDetail';
 import ProductReviews from '@/components/ProductReviews';
 import { relatedCards, type Product } from '@/lib/catalog';
 import { getProduct, getProducts } from '@/lib/products';
 import { getProductReviews } from '@/lib/reviews';
+import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data';
 
 type Params = Promise<{ slug: string }>;
 type SearchParams = Promise<{ color?: string }>;
@@ -53,9 +55,23 @@ async function ProductContent({ params, searchParams }: { params: Params; search
   // El color de la URL (?color=) se resuelve por pedido; mientras, se muestra la
   // ficha sin foto para no precargar ni mostrar la foto de otro color.
   return (
-    <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} loading />}>
-      <WithColor product={product} searchParams={searchParams} />
-    </Suspense>
+    <>
+      <ProductStructuredData product={product} />
+      <Suspense fallback={<ProductDetail product={product} initialColor={product.colors[0].slug} loading />}>
+        <WithColor product={product} searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+/** Precio, stock por color y talle, y estrellas para los resultados de Google. */
+async function ProductStructuredData({ product }: { product: Product }) {
+  const reviews = await getProductReviews(product.slug);
+  return (
+    <>
+      <JsonLd data={productJsonLd(product, reviews)} />
+      <JsonLd data={breadcrumbJsonLd(product)} />
+    </>
   );
 }
 
