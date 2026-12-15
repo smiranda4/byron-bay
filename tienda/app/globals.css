@@ -100,7 +100,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
 .nav__links a:hover, .nav__actions a:hover { color: var(--cacao); }
 .nav__logo { font-family: var(--f-firma); font-size: 40px; line-height: 1; }
 
-/* Menú "Shop": desplegable al pasar el mouse (escritorio) o acordeón (celular). */
+/* Menú "Pilchas": desplegable al pasar el mouse (escritorio) o acordeón (celular). */
 .shop__toggle { display: inline-flex; align-items: center; gap: 6px; font-weight: inherit; }
 .shop__toggle:hover, .shop.is-open .shop__toggle { color: var(--cacao); }
 .shop__chevron { transition: transform .2s ease; }

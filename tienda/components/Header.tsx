@@ -22,7 +22,7 @@ const MAX_TILES = 3;
 
 export default function Header({ categories }: { categories: MenuCategory[] }) {
   const [menuOpen, setMenuOpen] = useState(false); // menú de celular
-  const [shopOpen, setShopOpen] = useState(false); // desplegable "Shop"
+  const [shopOpen, setShopOpen] = useState(false); // desplegable "Pilchas"
   const [searchOpen, setSearchOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -120,7 +120,7 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
                 setSearchOpen(false);
               }}
             >
-              Shop
+              Pilchas
               <svg className="shop__chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
                 <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
               </svg>

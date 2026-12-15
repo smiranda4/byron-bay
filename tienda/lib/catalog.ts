@@ -7,7 +7,7 @@ export type Size = (typeof SIZES)[number];
 export type ProductType = 'buzo' | 'canguro';
 
 /**
- * Nombre de cada tipo de prenda en la tienda. El menú "Shop" del header y los
+ * Nombre de cada tipo de prenda en la tienda. El menú "Pilchas" del header y los
  * filtros de la colección salen de acá: para sumar remeras alcanza con agregar
  * el tipo arriba y una línea en esta lista.
  */

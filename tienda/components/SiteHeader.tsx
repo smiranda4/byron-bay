@@ -2,7 +2,7 @@ import Header from './Header';
 import { PRODUCT_TYPES, type MenuCategory } from '@/lib/catalog';
 import { getProducts } from '@/lib/products';
 
-// Arma las categorías del menú "Shop" con lo que hay cargado en el admin: un
+// Arma las categorías del menú "Pilchas" con lo que hay cargado en el admin: un
 // tipo de prenda aparece solo si tiene al menos un producto a la venta.
 export default async function SiteHeader() {
   const products = await getProducts();
