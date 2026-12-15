@@ -29,7 +29,10 @@ export type ProductColor = {
   slug: string;
   name: string;
   hex: string;
+  /** Foto principal: tarjetas, menú, buscadores. */
   image: string;
+  /** Todas las fotos de la ficha, la principal primero. */
+  images: string[];
   stock: Record<Size, number>;
 };
 

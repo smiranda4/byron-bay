@@ -52,9 +52,9 @@ export const EXAMPLE_PRODUCTS: Product[] = [
       { label: 'Logo', value: 'Bordado + etiqueta BB' },
     ],
     colors: [
-      { slug: 'negro', name: 'Negro', hex: '#161412', image: '/img/hoodie-negro.jpg', stock: { S: 6, M: 4 } },
-      { slug: 'cacao', name: 'Cacao', hex: '#6B4A33', image: '/img/hoodie-cacao.jpg', stock: { S: 5, M: 3 } },
-      { slug: 'gris', name: 'Gris', hex: '#A3A09A', image: '/img/hoodie-gris.jpg', stock: { S: 2, M: 0 } },
+      { slug: 'negro', name: 'Negro', hex: '#161412', image: '/img/hoodie-negro.jpg', images: ['/img/hoodie-negro.jpg', '/img/detalles-hoodie.jpg'], stock: { S: 6, M: 4 } },
+      { slug: 'cacao', name: 'Cacao', hex: '#6B4A33', image: '/img/hoodie-cacao.jpg', images: ['/img/hoodie-cacao.jpg'], stock: { S: 5, M: 3 } },
+      { slug: 'gris', name: 'Gris', hex: '#A3A09A', image: '/img/hoodie-gris.jpg', images: ['/img/hoodie-gris.jpg'], stock: { S: 2, M: 0 } },
     ],
   },
   {
@@ -72,10 +72,10 @@ export const EXAMPLE_PRODUCTS: Product[] = [
       { label: 'Logo', value: 'Bordado en el pecho' },
     ],
     colors: [
-      { slug: 'beige', name: 'Beige', hex: '#E6DACB', image: '/img/crew-beige.jpg', stock: { S: 5, M: 5 } },
-      { slug: 'cacao', name: 'Cacao', hex: '#6B4A33', image: '/img/crew-cacao.jpg', stock: { S: 3, M: 4 } },
-      { slug: 'gris', name: 'Gris', hex: '#A3A09A', image: '/img/crew-gris.jpg', stock: { S: 4, M: 2 } },
-      { slug: 'negro', name: 'Negro', hex: '#161412', image: '/img/crew-negro.jpg', stock: { S: 3, M: 3 } },
+      { slug: 'beige', name: 'Beige', hex: '#E6DACB', image: '/img/crew-beige.jpg', images: ['/img/crew-beige.jpg', '/img/detalles-crew.jpg'], stock: { S: 5, M: 5 } },
+      { slug: 'cacao', name: 'Cacao', hex: '#6B4A33', image: '/img/crew-cacao.jpg', images: ['/img/crew-cacao.jpg'], stock: { S: 3, M: 4 } },
+      { slug: 'gris', name: 'Gris', hex: '#A3A09A', image: '/img/crew-gris.jpg', images: ['/img/crew-gris.jpg'], stock: { S: 4, M: 2 } },
+      { slug: 'negro', name: 'Negro', hex: '#161412', image: '/img/crew-negro.jpg', images: ['/img/crew-negro.jpg'], stock: { S: 3, M: 3 } },
     ],
   },
 ];

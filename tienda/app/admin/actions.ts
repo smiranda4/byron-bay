@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { logIn, logOut, requireAdmin } from '@/lib/admin-auth';
 import {
   addColor,
+  addColorPhotos,
   cancelOrder,
   changeColorPhoto,
   createCategory,
@@ -14,8 +15,11 @@ import {
   deleteProduct,
   listAdminProducts,
   listCategories,
+  makeMainPhoto,
+  MAX_GALLERY,
   markPaid,
   markShipped,
+  removeColorPhoto,
   updateCategory,
   updateProduct,
 } from '@/lib/admin-data';
@@ -169,6 +173,27 @@ export async function colorPhotoAction(slug: string, color: string, _prev: FormS
   await changeColorPhoto(slug, color, file);
   await refreshCatalog();
   return { ok: 'Foto cambiada.' };
+}
+
+export async function colorGalleryAddAction(slug: string, color: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const files = formData.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) return { error: 'Elegí una o más fotos.' };
+  for (const file of files) {
+    const problem = checkPhoto(file);
+    if (problem) return { error: `${file.name}: ${problem}` };
+  }
+  if ((await addColorPhotos(slug, color, files)) === 'muchas') return { error: `Cada color puede tener hasta ${MAX_GALLERY} fotos además de la principal.` };
+  await refreshCatalog();
+  return { ok: files.length === 1 ? 'Foto agregada.' : `${files.length} fotos agregadas.` };
+}
+
+export async function colorGalleryAction(slug: string, color: string, url: string, op: 'quitar' | 'principal'): Promise<FormState> {
+  await requireAdmin();
+  if (op === 'quitar') await removeColorPhoto(slug, color, url);
+  else await makeMainPhoto(slug, color, url);
+  await refreshCatalog();
+  return { ok: op === 'quitar' ? 'Foto quitada.' : 'Ahora es la foto principal.' };
 }
 
 export async function deleteColorAction(slug: string, color: string): Promise<FormState> {
