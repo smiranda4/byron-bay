@@ -6,6 +6,23 @@ export type Size = (typeof SIZES)[number];
 
 export type ProductType = 'buzo' | 'canguro';
 
+/**
+ * Nombre de cada tipo de prenda en la tienda. El menú "Shop" del header y los
+ * filtros de la colección salen de acá: para sumar remeras alcanza con agregar
+ * el tipo arriba y una línea en esta lista.
+ */
+export const PRODUCT_TYPES: { type: ProductType; plural: string; label: string }[] = [
+  { type: 'buzo', plural: 'Buzos', label: 'Buzo / Crew neck' },
+  { type: 'canguro', plural: 'Hoodies', label: 'Hoodie / Canguro' },
+];
+
+export function isProductType(value: unknown): value is ProductType {
+  return PRODUCT_TYPES.some((t) => t.type === value);
+}
+
+/** Una categoría del menú: un tipo de prenda que hoy tiene productos a la venta. */
+export type MenuCategory = { type: ProductType; label: string; image: string; models: number };
+
 export type ProductColor = {
   slug: string;
   name: string;

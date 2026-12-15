@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Archivo, DM_Mono, Mr_Dafoe } from 'next/font/google';
 import Analytics from '@/components/Analytics';
-import Header from '@/components/Header';
+import SiteHeader from '@/components/SiteHeader';
 import { Suspense } from 'react';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-UY" className={`${anton.variable} ${archivo.variable} ${dmMono.variable} ${mrDafoe.variable}`}>
       <body>
-        <Header />
+        <SiteHeader />
         <main>{children}</main>
         <Footer />
         <CartDrawer />

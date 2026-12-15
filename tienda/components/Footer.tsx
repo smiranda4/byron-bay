@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import NewsletterForm from './NewsletterForm';
+import { PRODUCT_TYPES } from '@/lib/catalog';
 import { SITE, whatsappUrl } from '@/lib/site';
 
 export default function Footer() {
@@ -14,8 +15,11 @@ export default function Footer() {
       </div>
       <div className="footer__col">
         <span className="footer__label">Tienda</span>
-        <Link href="/productos?tipo=buzo">Buzo / Crew neck</Link>
-        <Link href="/productos?tipo=canguro">Hoodie / Canguro</Link>
+        {PRODUCT_TYPES.map((t) => (
+          <Link key={t.type} href={`/productos?tipo=${t.type}`}>
+            {t.label}
+          </Link>
+        ))}
         <Link href="/talles">Guía de talles</Link>
       </div>
       <div className="footer__col">
