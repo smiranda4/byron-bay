@@ -25,6 +25,7 @@ export default function Footer() {
         <a href={SITE.instagram} target="_blank" rel="noopener">
           Mensaje por Instagram
         </a>
+        <Link href="/seguimiento">Seguir mi pedido</Link>
         <Link href="/cambios-y-devoluciones">Cambios y devoluciones</Link>
         <Link href="/privacidad">Privacidad</Link>
       </div>

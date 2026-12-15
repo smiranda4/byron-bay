@@ -80,6 +80,7 @@ async function OrderDetail({ params }: { params: Params }) {
               </p>
             )}
             {order.shipped_at && <p>Enviado: {dateFormat.format(new Date(order.shipped_at))}</p>}
+            {order.tracking_code && <p>Seguimiento: {order.tracking_code}</p>}
           </div>
           <a
             className="btn btn--outline"

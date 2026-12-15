@@ -43,14 +43,14 @@ export async function countOrders(): Promise<Record<OrderStatus, number>> {
   return counts;
 }
 
-export type AdminOrder = Order & { notes: string | null; mp_payment_id: string | null; paid_at: string | null; shipped_at: string | null };
+export type AdminOrder = Order & { notes: string | null; mp_payment_id: string | null };
 
 export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(
-      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, notes, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, mp_payment_id, order_items (product_name, color_name, size, unit_price, qty)',
+      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, notes, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, mp_payment_id, order_items (product_name, color_name, size, unit_price, qty)',
     )
     .eq('id', id)
     .maybeSingle();
@@ -69,10 +69,10 @@ export async function markPaid(id: string): Promise<'ok' | 'sin_stock'> {
   return 'ok';
 }
 
-export async function markShipped(id: string): Promise<void> {
+export async function markShipped(id: string, trackingCode: string | null): Promise<void> {
   const { error } = await supabaseAdmin()
     .from('orders')
-    .update({ status: 'enviado', shipped_at: new Date().toISOString() })
+    .update({ status: 'enviado', shipped_at: new Date().toISOString(), tracking_code: trackingCode })
     .eq('id', id)
     .eq('status', 'pagado');
   if (error) throw new Error(`No se pudo marcar como enviado: ${error.message}`);

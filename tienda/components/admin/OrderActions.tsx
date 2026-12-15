@@ -21,9 +21,15 @@ export default function OrderActions({ id, status }: { id: string; status: Order
         </>
       )}
       {status === 'pagado' && (
-        <button type="submit" name="action" value="enviado" className="btn btn--dark btn--block" disabled={pending}>
-          Marcar como enviado
-        </button>
+        <>
+          <label className="checkout__field">
+            <span className="pdp__label">Número de seguimiento (opcional)</span>
+            <input name="tracking_code" maxLength={60} placeholder="Ej.: el número de envío de DAC" />
+          </label>
+          <button type="submit" name="action" value="enviado" className="btn btn--dark btn--block" disabled={pending}>
+            Marcar como enviado
+          </button>
+        </>
       )}
       {state.error && (
         <p className="checkout__message" role="alert">
