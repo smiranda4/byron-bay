@@ -18,6 +18,8 @@ import {
 import type { ProductType } from '@/lib/catalog';
 import { CODE_RE, createCoupon, deleteCoupon, normalizeCode, setCouponActive } from '@/lib/coupons';
 import { formText as text } from '@/lib/form';
+import { emailConfigured } from '@/lib/email';
+import { sendOrderEmail } from '@/lib/order-emails';
 import { notifyRestocked } from '@/lib/stock-alerts';
 import { checkPhoto } from '@/lib/storage';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
@@ -56,6 +58,8 @@ export async function logoutAction(): Promise<void> {
   redirect('/admin/entrar');
 }
 
+const mailNote = () => (emailConfigured() ? ' Le avisamos al cliente por mail.' : '');
+
 export async function orderAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const action = formData.get('action');
@@ -63,15 +67,18 @@ export async function orderAction(id: string, _prev: FormState, formData: FormDa
     if ((await markPaid(id)) === 'sin_stock')
       return { error: 'No alcanza el stock de alguna prenda del pedido. Revisá el stock en Productos o cancelá el pedido.' };
     await refreshCatalog();
-    return { ok: 'Marcado como pagado. Se descontó el stock.' };
+    sendOrderEmail(id, 'pagado');
+    return { ok: `Marcado como pagado. Se descontó el stock.${mailNote()}` };
   }
   if (action === 'enviado') {
-    await markShipped(id);
-    return { ok: 'Marcado como enviado.' };
+    await markShipped(id, text(formData, 'tracking_code', 60) || null);
+    sendOrderEmail(id, 'enviado');
+    return { ok: `Marcado como enviado.${mailNote()}` };
   }
   if (action === 'cancelado') {
     await cancelOrder(id);
-    return { ok: 'Pedido cancelado.' };
+    sendOrderEmail(id, 'cancelado');
+    return { ok: `Pedido cancelado.${mailNote()}` };
   }
   return { error: 'Acción desconocida.' };
 }

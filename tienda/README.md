@@ -25,7 +25,8 @@ Otros comandos: `npm run build` (compilar para producción), `npm start` (servir
 | `/productos/[slug]` | Ficha de producto: color, talle, stock, agregar al carrito (`?color=` elige el color) |
 | `/carrito` | Carrito completo |
 | `/checkout` | Finalizar compra: datos, envío o retiro |
-| `/pedido/[id]` | Confirmación del pedido |
+| `/pedido/[id]` | Confirmación y estado del pedido (recibido, pagado, enviado) |
+| `/seguimiento` | Seguir mi pedido: con el número y el email lleva a su página |
 | `/talles` | Guía de talles |
 | `/cambios-y-devoluciones` | Cambios, devoluciones y arrepentimiento |
 | `/privacidad` | Política de privacidad (Ley 18.331) |
@@ -39,7 +40,7 @@ El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a
 Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-example.ts`. Para usar la base de datos:
 
 1. Creá un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo), `supabase/migrations/0002_arrepentimientos.sql` `supabase/migrations/0003_cupones.sql` y `supabase/migrations/0004_aviso_stock.sql`. Si ya corriste las anteriores, corré solo las nuevas, en orden.
+2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo), `supabase/migrations/0002_arrepentimientos.sql` `supabase/migrations/0003_cupones.sql` `supabase/migrations/0004_aviso_stock.sql` y `supabase/migrations/0005_seguimiento.sql`. Si ya corriste las anteriores, corré solo las nuevas, en orden.
 3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
 4. Reiniciá `npm run dev`.
 
@@ -64,7 +65,11 @@ La tienda manda mails con [Resend](https://resend.com) (gratis hasta 3.000 por m
 
 Sin esto la tienda funciona igual: los mails no salen y se ven en la consola de `npm run dev`.
 
-Mails que manda hoy: **volvió el stock** (a quien lo pidió en la ficha de un talle agotado).
+Mails que manda:
+
+- **Pedido recibido**, **pago confirmado**, **enviado** (con el número de seguimiento, si lo cargaste) y **cancelado**: al cliente, cuando cambia el estado en el admin. Todos traen el botón "Ver mi pedido".
+- **Pedido nuevo**: a vos, si completás `ADMIN_EMAIL`.
+- **Volvió el stock**: a quien lo pidió en la ficha de un talle agotado.
 
 ## Panel de admin
 

@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ClearCart from '@/components/ClearCart';
 import { formatPrice } from '@/lib/format';
-import { getOrder } from '@/lib/orders';
+import { getOrder, type Order } from '@/lib/orders';
 import { orderLabel, SHIPPING } from '@/lib/shipping';
 import { whatsappUrl } from '@/lib/site';
+
+const dateFormat = new Intl.DateTimeFormat('es-UY', { day: 'numeric', month: 'short', timeZone: 'America/Montevideo' });
 
 export const metadata: Metadata = { title: 'Tu pedido', robots: { index: false } };
 
@@ -47,6 +49,8 @@ async function OrderDetail({ params }: { params: Params }) {
         </p>
       </div>
 
+      {order.status !== 'cancelado' && <OrderTimeline order={order} />}
+
       <div className="cart-page__grid">
         <div className="order__info">
           <div>
@@ -58,6 +62,12 @@ async function OrderDetail({ params }: { params: Params }) {
               </p>
             )}
           </div>
+          {order.tracking_code && (
+            <div>
+              <p className="pdp__label">Número de seguimiento</p>
+              <p>{order.tracking_code}</p>
+            </div>
+          )}
           <div>
             <p className="pdp__label">Contacto</p>
             <p>
@@ -106,5 +116,24 @@ async function OrderDetail({ params }: { params: Params }) {
         </div>
       </div>
     </>
+  );
+}
+
+function OrderTimeline({ order }: { order: Order }) {
+  const steps = [
+    { label: 'Recibido', at: order.created_at },
+    { label: 'Pagado', at: order.paid_at },
+    { label: order.shipping_method === 'retiro' ? 'Listo para retirar' : 'Enviado', at: order.shipped_at },
+  ];
+  return (
+    <ol className="order__timeline" aria-label="Estado del pedido">
+      {steps.map((s) => (
+        <li key={s.label} className={s.at ? 'is-done' : undefined}>
+          <span className="order__dot" aria-hidden="true" />
+          <span>{s.label}</span>
+          <small>{s.at ? dateFormat.format(new Date(s.at)) : 'Pendiente'}</small>
+        </li>
+      ))}
+    </ol>
   );
 }

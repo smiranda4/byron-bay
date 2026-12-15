@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { checkCoupon, type CouponCheck } from '@/lib/coupons';
+import { sendOrderEmail } from '@/lib/order-emails';
 import { formText as text } from '@/lib/form';
 import { CartProblem, createOrder, validateCheckout, type CheckoutInput, type FieldErrors } from '@/lib/orders';
 import type { ShippingMethod } from '@/lib/shipping';
@@ -60,6 +61,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     console.error(error);
     return { message: 'No pudimos guardar tu pedido. Probá de nuevo en un rato o escribinos por WhatsApp.', whatsapp: true, values };
   }
+  sendOrderEmail(orderId, 'recibido');
   redirect(`/pedido/${orderId}`);
 }
 

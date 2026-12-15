@@ -41,6 +41,9 @@ export type Order = {
   discount: number;
   total: number;
   created_at: string;
+  paid_at: string | null;
+  shipped_at: string | null;
+  tracking_code: string | null;
   order_items: { product_name: string; color_name: string; size: string; unit_price: number; qty: number }[];
 };
 
@@ -166,10 +169,22 @@ export async function getOrder(id: string): Promise<Order | null> {
   const { data, error } = await supabaseAdmin()
     .from('orders')
     .select(
-      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, coupon_code, discount, total, created_at, order_items (product_name, color_name, size, unit_price, qty)',
+      'id, number, status, customer_name, customer_email, customer_phone, shipping_method, shipping_address, subtotal, shipping_cost, coupon_code, discount, total, created_at, paid_at, shipped_at, tracking_code, order_items (product_name, color_name, size, unit_price, qty)',
     )
     .eq('id', id)
     .maybeSingle();
   if (error) throw new Error(`No se pudo leer el pedido: ${error.message}`);
   return data as Order | null;
+}
+
+/** Para "Seguir mi pedido": el número y el email tienen que coincidir. */
+export async function findOrderId(number: number, email: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin()
+    .from('orders')
+    .select('id')
+    .eq('number', number)
+    .ilike('customer_email', email.replace(/[%_\\]/g, '\\$&'))
+    .maybeSingle();
+  if (error) throw new Error(`No se pudo buscar el pedido: ${error.message}`);
+  return (data?.id as string | undefined) ?? null;
 }
