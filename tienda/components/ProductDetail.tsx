@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import Swatches from './Swatches';
 import SizeGuide from './SizeGuide';
+import Stars from './Stars';
 import StockAlert from './StockAlert';
 import { cart, useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
@@ -14,9 +15,11 @@ export default function ProductDetail({
   product,
   initialColor,
   loading = false,
+  rating,
 }: {
   product: Product;
   initialColor: string;
+  rating?: { average: number; count: number };
   /** Mientras llega el color de la URL: sin foto, para no mostrar otro color. */
   loading?: boolean;
 }) {
@@ -73,6 +76,11 @@ export default function ProductDetail({
         <p className="eyebrow">Colección 01 · Oversize unisex</p>
         <h1 className="pdp__title">{product.name}</h1>
         <p className="pdp__price">{formatPrice(product.price)}</p>
+        {rating && (
+          <a href="#reviews-title" className="pdp__rating">
+            <Stars value={rating.average} /> {rating.count} {rating.count === 1 ? 'reseña' : 'reseñas'}
+          </a>
+        )}
         <p className="pdp__installments">Hasta 12 cuotas con Mercado Pago</p>
 
         <div className="pdp__field">

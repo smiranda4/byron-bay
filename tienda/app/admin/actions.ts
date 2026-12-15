@@ -20,6 +20,7 @@ import { CODE_RE, createCoupon, deleteCoupon, normalizeCode, setCouponActive } f
 import { formText as text } from '@/lib/form';
 import { emailConfigured } from '@/lib/email';
 import { sendOrderEmail } from '@/lib/order-emails';
+import { deleteReview, setReviewApproved } from '@/lib/reviews';
 import { notifyRestocked } from '@/lib/stock-alerts';
 import { checkPhoto } from '@/lib/storage';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
@@ -228,4 +229,20 @@ export async function deleteCouponAction(code: string): Promise<FormState> {
   await deleteCoupon(code);
   revalidatePath('/admin/cupones');
   return { ok: 'Cupón borrado.' };
+}
+
+export async function reviewApprovedAction(id: number, approved: boolean): Promise<FormState> {
+  await requireAdmin();
+  await setReviewApproved(id, approved);
+  updateTag('resenas');
+  revalidatePath('/admin/resenas');
+  return { ok: approved ? 'Publicada.' : 'Oculta.' };
+}
+
+export async function deleteReviewAction(id: number): Promise<FormState> {
+  await requireAdmin();
+  await deleteReview(id);
+  updateTag('resenas');
+  revalidatePath('/admin/resenas');
+  return { ok: 'Borrada.' };
 }

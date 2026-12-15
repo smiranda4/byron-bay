@@ -5,6 +5,7 @@ const TABS = [
   { key: 'pedidos', label: 'Pedidos' },
   { key: 'productos', label: 'Productos' },
   { key: 'cupones', label: 'Cupones' },
+  { key: 'resenas', label: 'Reseñas' },
   { key: 'arrepentimientos', label: 'Arrepentimientos' },
 ] as const;
 

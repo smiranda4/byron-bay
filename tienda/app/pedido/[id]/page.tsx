@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ClearCart from '@/components/ClearCart';
+import ReviewForm from '@/components/ReviewForm';
 import { formatPrice } from '@/lib/format';
 import { getOrder, type Order } from '@/lib/orders';
+import { reviewableProducts } from '@/lib/reviews';
 import { orderLabel, SHIPPING } from '@/lib/shipping';
 import { whatsappUrl } from '@/lib/site';
 
@@ -31,6 +33,7 @@ async function OrderDetail({ params }: { params: Params }) {
   const label = orderLabel(order.number);
   const firstName = order.customer_name.split(' ')[0];
   const address = order.shipping_address;
+  const toReview = (await reviewableProducts(order)).filter((p) => !p.reviewed);
 
   return (
     <>
@@ -115,6 +118,17 @@ async function OrderDetail({ params }: { params: Params }) {
           </div>
         </div>
       </div>
+      {toReview.length > 0 && (
+        <section className="order__reviews" aria-labelledby="review-title">
+          <h2 className="h2" id="review-title">
+            ¿Qué te pareció?
+          </h2>
+          <p>Contanos cómo te quedó. Si sumás una foto con la prenda puesta, nos ayudás un montón.</p>
+          {toReview.map((p) => (
+            <ReviewForm key={p.slug} orderId={order.id} productSlug={p.slug} productName={p.name} defaultName={`${firstName} ${order.customer_name.split(' ')[1]?.[0] ?? ''}`.trim()} />
+          ))}
+        </section>
+      )}
     </>
   );
 }
