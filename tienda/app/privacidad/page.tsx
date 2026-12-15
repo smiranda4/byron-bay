@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import CookieChoice from '@/components/CookieChoice';
 import Pending from '@/components/Pending';
-import { BUSINESS } from '@/lib/site';
+import { BUSINESS, MERCADO_PAGO } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacidad',
@@ -17,8 +17,8 @@ export default function PrivacyPage() {
       <section>
         <h2>Qué datos guardamos</h2>
         <p>
-          Cuando hacés un pedido guardamos tu nombre, email, celular y, si elegís envío, la dirección. No guardamos datos de tarjetas:
-          los pagos los procesa Mercado Pago.
+          Cuando hacés un pedido guardamos tu nombre, email, celular y, si elegís envío, la dirección. No guardamos datos de tarjetas
+          {MERCADO_PAGO ? ': los pagos los procesa Mercado Pago.' : '.'}
         </p>
         <p>
           El carrito queda guardado solo en tu navegador, para que no se pierda si recargás la página.

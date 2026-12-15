@@ -51,7 +51,7 @@ El stock se descuenta recién cuando un pago se aprueba, con la función `confir
 
 ## Checkout
 
-El cliente completa sus datos y elige envío a Montevideo, al interior o retiro. El servidor vuelve a leer precios y stock de Supabase (no confía en lo que manda el navegador) y guarda el pedido como **pendiente**. Hasta que esté Mercado Pago, la confirmación le dice al cliente que le escribimos por WhatsApp para coordinar el pago. Los pedidos se ven en la tabla `orders` de Supabase.
+El cliente completa sus datos y elige envío a Montevideo, al interior o retiro. El servidor vuelve a leer precios y stock de Supabase (no confía en lo que manda el navegador) y guarda el pedido como **pendiente**. Hasta que esté Mercado Pago, la confirmación le dice al cliente que le escribimos por WhatsApp para coordinar el pago. Mientras `MERCADO_PAGO` esté en `false` en `lib/site.ts`, la web tampoco promete cuotas (barra de arriba, portada y ficha) y el checkout avisa antes de confirmar; al conectar Mercado Pago se pasa a `true`. Los pedidos se ven en la tabla `orders` de Supabase.
 
 Sin Supabase configurado, el botón ofrece mandar el pedido por WhatsApp.
 

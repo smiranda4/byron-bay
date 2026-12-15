@@ -7,7 +7,7 @@ import TrackEvent from './TrackEvent';
 import { cartSubtotal, useCart, type CartItem } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { DEPARTAMENTOS, SHIPPING, SHIPPING_METHODS, shippingCost, type ShippingMethod } from '@/lib/shipping';
-import { whatsappUrl } from '@/lib/site';
+import { MERCADO_PAGO, whatsappUrl } from '@/lib/site';
 import EmptyCart from './EmptyCart';
 import Honeypot from '@/components/Honeypot';
 
@@ -212,9 +212,16 @@ export default function CheckoutForm() {
             Pedir por WhatsApp
           </a>
         ) : (
-          <button type="submit" className="btn btn--dark btn--block" disabled={pending}>
-            {pending ? 'Enviando…' : 'Confirmar pedido'}
-          </button>
+          <>
+            {!MERCADO_PAGO && (
+              <p className="cart-summary__note">
+                Todavía no cobramos en la web. Cuando confirmes, te escribimos por WhatsApp para coordinar el pago y la entrega.
+              </p>
+            )}
+            <button type="submit" className="btn btn--dark btn--block" disabled={pending}>
+              {pending ? 'Enviando…' : 'Confirmar pedido'}
+            </button>
+          </>
         )}
         <Link href="/carrito" className="link-button">
           Volver al carrito
