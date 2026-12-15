@@ -40,7 +40,7 @@ El carrito se guarda en el navegador, así que funciona sin cuenta y sobrevive a
 Sin configurar nada, la tienda usa los productos de ejemplo de `lib/catalog-example.ts`. Para usar la base de datos:
 
 1. Creá un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, corré `supabase/migrations/0001_catalogo_y_pedidos.sql`, después `supabase/seed.sql` (carga los productos de ejemplo), `supabase/migrations/0002_arrepentimientos.sql` `supabase/migrations/0003_cupones.sql` `supabase/migrations/0004_aviso_stock.sql` y `supabase/migrations/0005_seguimiento.sql`. Si ya corriste las anteriores, corré solo las nuevas, en orden.
+2. En **SQL Editor**, corré en este orden: `supabase/migrations/0001_catalogo_y_pedidos.sql`, `supabase/seed.sql` (carga los productos de ejemplo) y después cada archivo de `supabase/migrations/` que sigue (`0002_…`, `0003_…`, etc.). Si ya corriste algunos, corré solo los nuevos, en orden.
 3. Copiá `.env.example` como `.env.local` y completá la URL y las claves (Project Settings → API Keys).
 4. Reiniciá `npm run dev`.
 
