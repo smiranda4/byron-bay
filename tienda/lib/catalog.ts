@@ -62,3 +62,19 @@ export function totalStock(color: ProductColor): number {
 export function variantId(product: Product, color: ProductColor, size: Size): string {
   return `${product.slug}:${color.slug}:${size}`;
 }
+
+/**
+ * "También te puede gustar": primero los otros productos y después los
+ * otros colores del mismo, con stock antes que agotados.
+ */
+export function relatedCards(products: Product[], current: Product, currentColor: string, limit = 4): { product: Product; color: ProductColor }[] {
+  const cards = productCards(products).filter((c) => !(c.product.slug === current.slug && c.color.slug === currentColor));
+  const score = (c: { product: Product; color: ProductColor }) =>
+    (c.product.slug === current.slug ? 2 : 0) + (totalStock(c.color) === 0 ? 1 : 0);
+  // Una tarjeta por producto distinto antes de repetir producto.
+  const seen = new Set<string>();
+  const sorted = [...cards].sort((a, b) => score(a) - score(b));
+  const first = sorted.filter((c) => (seen.has(c.product.slug) ? false : (seen.add(c.product.slug), true)));
+  const rest = sorted.filter((c) => !first.includes(c));
+  return [...first, ...rest].slice(0, limit);
+}
