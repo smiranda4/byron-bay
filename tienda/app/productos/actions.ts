@@ -2,6 +2,7 @@
 
 import { EMAIL_RE } from '@/lib/form';
 import { subscribeStockAlert } from '@/lib/stock-alerts';
+import { allow, TOO_MANY } from '@/lib/rate-limit';
 import { supabaseConfigured } from '@/lib/supabase';
 
 export type StockAlertState = { ok?: boolean; error?: string };
@@ -11,6 +12,7 @@ export async function stockAlertAction(variantId: string, email: string): Promis
   if (!EMAIL_RE.test(clean)) return { error: 'Revisá el email.' };
   if (typeof variantId !== 'string' || variantId.length > 200) return { error: 'Elegí un talle.' };
   if (!supabaseConfigured || !process.env.SUPABASE_SECRET_KEY) return { error: 'Los avisos todavía no están disponibles. Escribinos por WhatsApp.' };
+  if (!(await allow('avisoStock'))) return { error: TOO_MANY };
   try {
     const result = await subscribeStockAlert(variantId, clean);
     if (result === 'hay_stock') return { error: 'Ese talle ya tiene stock: recargá la página.' };

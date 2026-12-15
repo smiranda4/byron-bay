@@ -2,11 +2,13 @@
 
 import { useActionState } from 'react';
 import { trackOrder, type TrackState } from '@/app/seguimiento/actions';
+import Honeypot from '@/components/Honeypot';
 
 export default function TrackOrderForm() {
   const [state, action, pending] = useActionState<TrackState, FormData>(trackOrder, {});
   return (
     <form action={action} className="legal__form">
+      <Honeypot />
       <label className="checkout__field">
         <span className="pdp__label">Número de pedido</span>
         <input name="order" placeholder="BB-1001" required defaultValue={state.values?.order} />

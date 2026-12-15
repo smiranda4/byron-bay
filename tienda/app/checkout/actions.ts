@@ -7,6 +7,7 @@ import { sendOrderEmail } from '@/lib/order-emails';
 import { formText as text } from '@/lib/form';
 import { CartProblem, createOrder, validateCheckout, type CheckoutInput, type FieldErrors } from '@/lib/orders';
 import type { ShippingMethod } from '@/lib/shipping';
+import { allow, isBot, TOO_MANY } from '@/lib/rate-limit';
 import { supabaseConfigured } from '@/lib/supabase';
 
 export type CheckoutState = {
@@ -46,6 +47,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 
   const errors = validateCheckout(input);
   if (Object.keys(errors).length > 0) return { errors, values };
+  if (isBot(formData)) return { message: 'No pudimos guardar tu pedido. Escribinos por WhatsApp.', whatsapp: true, values };
 
   if (!supabaseConfigured || !process.env.SUPABASE_SECRET_KEY) {
     return {
@@ -54,6 +56,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       values,
     };
   }
+
+  if (!(await allow('pedido'))) return { message: TOO_MANY, values };
 
   let orderId: string;
   try {
@@ -79,6 +83,7 @@ export async function applyCoupon(code: string, subtotal: number, email: string)
   if (!code.trim()) return { ok: false, message: 'Escribí el código del cupón.' };
   if (!supabaseConfigured || !process.env.SUPABASE_SECRET_KEY)
     return { ok: false, message: 'Los cupones todavía no están disponibles en la web.' };
+  if (!(await allow('cupon'))) return { ok: false, message: TOO_MANY };
   try {
     return await checkCoupon(code.slice(0, 40), Math.max(0, Math.floor(subtotal) || 0), email.trim().slice(0, 160) || undefined);
   } catch (error) {

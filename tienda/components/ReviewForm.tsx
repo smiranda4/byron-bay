@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { reviewAction, type ReviewState } from '@/app/pedido/actions';
 import { withResizedPhoto } from '@/lib/resize-photo';
+import Honeypot from '@/components/Honeypot';
 
 export default function ReviewForm({ orderId, productSlug, productName, defaultName }: { orderId: string; productSlug: string; productName: string; defaultName: string }) {
   const [rating, setRating] = useState(0);
@@ -15,6 +16,7 @@ export default function ReviewForm({ orderId, productSlug, productName, defaultN
 
   return (
     <form action={action} className="review-form">
+      <Honeypot />
       <p className="review-form__title">{productName}</p>
       <fieldset className="review-form__stars">
         <legend className="pdp__label">Tu puntaje</legend>

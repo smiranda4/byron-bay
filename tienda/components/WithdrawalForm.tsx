@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { requestWithdrawal, type WithdrawalState } from '@/app/arrepentimiento/actions';
 import { whatsappUrl } from '@/lib/site';
+import Honeypot from '@/components/Honeypot';
 
 export default function WithdrawalForm() {
   const [state, action, pending] = useActionState<WithdrawalState, FormData>(requestWithdrawal, {});
@@ -25,6 +26,7 @@ export default function WithdrawalForm() {
 
   return (
     <form action={action} className="legal__form">
+      <Honeypot />
       <label className="checkout__field">
         <span className="pdp__label">Nombre y apellido</span>
         <input name="name" autoComplete="name" required defaultValue={v.name} />
