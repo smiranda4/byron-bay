@@ -69,5 +69,12 @@ export async function getProducts(filter?: { type?: ProductType }): Promise<Prod
 }
 
 export async function getProduct(slug: string): Promise<Product | undefined> {
-  return (await loadProducts()).find((p) => p.slug === slug);
+  const cached = (await loadProducts()).find((p) => p.slug === slug);
+  if (cached || !supabaseConfigured || !/^[a-z0-9-]{1,80}$/.test(slug)) return cached;
+  // Un producto recién creado en el admin puede no estar todavía en la copia
+  // guardada del catálogo: se busca directo antes de responder "no existe".
+  const { data, error } = await supabasePublic().from('products').select(SELECT).eq('slug', slug).eq('active', true).maybeSingle();
+  if (error || !data) return undefined;
+  const product = toProduct(data as unknown as ProductRow);
+  return product.colors.length > 0 ? product : undefined;
 }
