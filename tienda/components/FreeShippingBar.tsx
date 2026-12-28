@@ -1,11 +1,12 @@
 import { formatPrice } from '@/lib/format';
-import { FREE_SHIPPING_FROM } from '@/lib/shipping';
+import { useFreeShippingFrom } from './ShopSettings';
 
 /** "Te faltan $ 1.200 para el envío gratis", con una barra de progreso. */
 export default function FreeShippingBar({ subtotal }: { subtotal: number }) {
-  if (FREE_SHIPPING_FROM <= 0) return null;
-  const missing = FREE_SHIPPING_FROM - subtotal;
-  const percent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_FROM) * 100));
+  const freeFrom = useFreeShippingFrom();
+  if (freeFrom <= 0) return null;
+  const missing = freeFrom - subtotal;
+  const percent = Math.min(100, Math.round((subtotal / freeFrom) * 100));
   return (
     <div className="free-ship">
       <p className="free-ship__text">

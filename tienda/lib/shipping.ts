@@ -18,17 +18,19 @@ export const DEPARTAMENTOS = [
 
 /**
  * Envío gratis a todo el país desde este monto (en prendas, ya con el
- * descuento del cupón). EJEMPLO: poné el monto real, o 0 para no ofrecerlo.
+ * descuento del cupón). Se cambia en el admin → Envíos; este es el valor
+ * que se usa sin Supabase o antes de correr la migración 0011.
  */
-export const FREE_SHIPPING_FROM = 5000;
+export const DEFAULT_FREE_SHIPPING_FROM = 5000;
 
-export function freeShipping(subtotal: number): boolean {
-  return FREE_SHIPPING_FROM > 0 && subtotal >= FREE_SHIPPING_FROM;
+/** freeFrom: el monto del envío gratis (0 = no se ofrece). */
+export function freeShipping(subtotal: number, freeFrom: number): boolean {
+  return freeFrom > 0 && subtotal >= freeFrom;
 }
 
 /** Costo del envío para un subtotal (en prendas, ya con el descuento). */
-export function shippingCost(method: ShippingMethod, subtotal: number): number {
-  return freeShipping(subtotal) ? 0 : SHIPPING[method].cost;
+export function shippingCost(method: ShippingMethod, subtotal: number, freeFrom: number): number {
+  return freeShipping(subtotal, freeFrom) ? 0 : SHIPPING[method].cost;
 }
 
 /** Número de pedido para mostrar: "BB-1001". */

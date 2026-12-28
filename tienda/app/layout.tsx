@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import ShopSettingsProvider from '@/components/ShopSettingsProvider';
 import { siteUrl } from '@/lib/site';
 import './globals.css';
 
@@ -36,17 +37,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-UY" className={`${anton.variable} ${archivo.variable} ${dmMono.variable} ${mrDafoe.variable}`}>
       <body>
-        <SiteHeader />
-        <main>{children}</main>
-        <Footer />
-        <CartDrawer />
-        {/* Lee la URL: en rutas sin páginas pregeneradas (/pedido/[id]) va dentro de Suspense. */}
-        <Suspense fallback={null}>
-          <WhatsAppButton />
-        </Suspense>
-        <Suspense fallback={null}>
-          <Analytics />
-        </Suspense>
+        <ShopSettingsProvider>
+          <SiteHeader />
+          <main>{children}</main>
+          <Footer />
+          <CartDrawer />
+          {/* Lee la URL: en rutas sin páginas pregeneradas (/pedido/[id]) va dentro de Suspense. */}
+          <Suspense fallback={null}>
+            <WhatsAppButton />
+          </Suspense>
+          <Suspense fallback={null}>
+            <Analytics />
+          </Suspense>
+        </ShopSettingsProvider>
       </body>
     </html>
   );

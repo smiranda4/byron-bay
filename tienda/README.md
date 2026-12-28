@@ -107,6 +107,7 @@ Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `
 - **Nuevo producto:** se crea oculto; se le agregan colores (nombre, tono y foto) y se marca visible. Las fotos se achican en el navegador y se guardan en Supabase Storage, en el bucket `productos`, que se crea solo la primera vez.
 - **Quitar:** un color o un producto se puede quitar si nunca se vendió. Si ya tiene pedidos, se oculta (producto) o se deja con stock 0 (color).
 - **Cupones:** código, porcentaje o monto fijo, y opcionalmente compra mínima, cantidad de usos, fecha de vencimiento y "solo primera compra". Se pueden pausar o borrar. El cliente lo escribe en el checkout; el descuento se aplica sobre las prendas (sin envío) y se recalcula en el servidor. Los usos se cuentan cuando el pedido se paga.
+- **Envíos:** el monto desde el que el envío es gratis (0 para no ofrecerlo). Cambia a la vez la barra de arriba, la portada, la barra del carrito y el cálculo del checkout. Necesita la migración `0011_ajustes.sql`.
 - **Aviso de stock:** en la tabla de stock se ve cuántas personas esperan cada talle agotado. Al cargar stock en un talle que estaba en 0, les llega un mail a todos.
 - **Reseñas:** las deja el cliente desde la página de su pedido cuando está enviado (puntaje, texto y foto opcional). Se publican en la ficha, con el promedio de estrellas, cuando las aprobás acá. Se pueden ocultar o borrar.
 - **Newsletter:** cuántos se anotaron (desde el pie de la tienda o al comprar) y "Descargar para Excel" con el link de baja de cada uno, para subir la lista a Mailchimp, Brevo o Resend.
@@ -114,7 +115,7 @@ Entrá a `/admin` (abre en Resumen) con la contraseña de `ADMIN_PASSWORD` (en `
 
 ## Antes de publicar (en este orden)
 
-1. Corré en Supabase todas las migraciones, incluidas `0008_seguridad.sql` (freno contra el spam y privacidad de las reseñas; sin ella el freno solo cuenta en la memoria de cada servidor), `0009_categorias.sql` (categorías y talles desde el admin) y `0010_fotos.sql` (varias fotos por color).
+1. Corré en Supabase todas las migraciones, incluidas `0008_seguridad.sql` (freno contra el spam y privacidad de las reseñas; sin ella el freno solo cuenta en la memoria de cada servidor), `0009_categorias.sql` (categorías y talles desde el admin), `0010_fotos.sql` (varias fotos por color) y `0011_ajustes.sql` (monto del envío gratis desde el admin).
 2. Cambiá (rotá) la clave secreta de Supabase **antes** de mandar el primer mail del newsletter: los links de baja se firman con esa clave, y si la cambiás después, los links que ya mandaste dejan de andar.
 3. Cargá todas las variables en Vercel (sobre todo `ADMIN_PASSWORD`, con una contraseña larga) **antes** de la primera publicación. Si falta, las descargas de Excel del admin quedan trabadas hasta volver a publicar.
 
@@ -124,7 +125,8 @@ La tienda frena a quien manda demasiados formularios seguidos (pedidos, cupones,
 
 - **Productos, precios y stock:** en Supabase (ver arriba). Sin Supabase, en `lib/catalog-example.ts`.
 - **Medidas de talles:** `lib/catalog.ts`.
-- **Costos y formas de envío, y el monto del envío gratis (`FREE_SHIPPING_FROM`, 0 para no ofrecerlo):** `lib/shipping.ts` (los de ahora son de ejemplo).
+- **Monto del envío gratis:** en el admin → Envíos (0 para no ofrecerlo). Necesita la migración `0011_ajustes.sql`; sin ella se usa `DEFAULT_FREE_SHIPPING_FROM` de `lib/shipping.ts`.
+- **Costos y formas de envío:** `lib/shipping.ts` (los de ahora son de ejemplo).
 - **Datos del comercio (razón social, RUT, domicilio, email) y testimonios:** `lib/site.ts`. Lo que dice "COMPLETAR" se ve resaltado en amarillo en la web.
 - **Vista previa al compartir:** `app/opengraph-image.jpg` (1200 × 630). Al publicar, `NEXT_PUBLIC_SITE_URL` con el dominio (en Vercel se completa solo).
 - **WhatsApp e Instagram:** `lib/site.ts`. Sin número de WhatsApp, los botones abren Instagram.

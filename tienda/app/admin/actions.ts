@@ -32,6 +32,7 @@ import { deleteReview, setReviewApproved } from '@/lib/reviews';
 import { notifyRestocked } from '@/lib/stock-alerts';
 import { checkPhoto } from '@/lib/storage';
 import { allow, TOO_MANY } from '@/lib/rate-limit';
+import { saveSettings } from '@/lib/settings';
 import { markWithdrawalHandled } from '@/lib/withdrawals';
 
 /** El catálogo cambió: la tienda se actualiza en la próxima visita a cada página. */
@@ -354,4 +355,23 @@ export async function deleteCategoryAction(slug: string): Promise<FormState> {
     return { error: 'Esta categoría tiene productos. Pasalos a otra categoría o borralos antes.' };
   await refreshCatalog();
   return { ok: 'Categoría borrada.' };
+}
+
+// ───────────── Envíos ─────────────
+
+export async function shippingSettingsAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const raw = text(formData, 'free_shipping_from', 12).replace(/[.\s$]/g, '');
+  const amount = Number(raw);
+  if (raw === '' || !Number.isInteger(amount) || amount < 0 || amount > 1_000_000)
+    return { error: 'Escribí un monto en pesos, sin centavos (0 para no ofrecer envío gratis).' };
+  try {
+    await saveSettings({ freeShippingFrom: amount });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'No se pudo guardar.' };
+  }
+  updateTag('ajustes');
+  // La portada prerenderizada muestra el monto en "Envíos a todo el país".
+  revalidatePath('/', 'layout');
+  return { ok: amount > 0 ? 'Guardado. La tienda lo muestra en unos segundos.' : 'Guardado: ya no se ofrece envío gratis.' };
 }
