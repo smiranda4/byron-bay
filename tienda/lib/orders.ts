@@ -2,6 +2,7 @@ import 'server-only';
 import { EMAIL_RE } from './form';
 import { checkCoupon } from './coupons';
 import { DEPARTAMENTOS, SHIPPING_METHODS, shippingCost, type ShippingMethod } from './shipping';
+import { getSettings } from './settings';
 import { supabaseAdmin } from './supabase';
 
 // Pedidos: se crean en el servidor con los precios y el stock de la base de
@@ -130,7 +131,8 @@ export async function createOrder(input: CheckoutInput): Promise<{ id: string; n
     discount = coupon.discount;
     couponCode = coupon.code;
   }
-  const shipping = shippingCost(input.shippingMethod, subtotal - discount);
+  const { freeShippingFrom } = await getSettings();
+  const shipping = shippingCost(input.shippingMethod, subtotal - discount, freeShippingFrom);
   const address =
     input.shippingMethod === 'retiro'
       ? null

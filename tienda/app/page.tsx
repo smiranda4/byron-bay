@@ -6,7 +6,7 @@ import SizeGuide from '@/components/SizeGuide';
 import { formatPrice } from '@/lib/format';
 import { categoriesWithProducts, totalStock } from '@/lib/catalog';
 import { getCategories, getProducts } from '@/lib/products';
-import { FREE_SHIPPING_FROM } from '@/lib/shipping';
+import { getSettings } from '@/lib/settings';
 import { MERCADO_PAGO, SITE, TESTIMONIALS, whatsappUrl } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/structured-data';
 
@@ -18,7 +18,7 @@ const IG_POSTS = [
 ];
 
 export default async function Home() {
-  const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+  const [categories, products, { freeShippingFrom }] = await Promise.all([getCategories(), getProducts(), getSettings()]);
   const onSale = categoriesWithProducts(categories, products);
   // Una tarjeta por color, alternando productos (primero un color de cada
   // uno, después el segundo color de cada uno...) y con los agotados al final.
@@ -58,7 +58,7 @@ export default async function Home() {
       <section className="perks" aria-label="Beneficios">
         <div className="perk">
           <h3 className="perk__title">Envíos a todo el país</h3>
-          <p>{FREE_SHIPPING_FROM > 0 ? `Gratis desde ${formatPrice(FREE_SHIPPING_FROM)}. ` : ''}Te avisamos cuando sale tu pedido.</p>
+          <p>{freeShippingFrom > 0 ? `Gratis desde ${formatPrice(freeShippingFrom)}. ` : ''}Te avisamos cuando sale tu pedido.</p>
         </div>
         {MERCADO_PAGO ? (
           <div className="perk">

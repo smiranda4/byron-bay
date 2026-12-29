@@ -10,6 +10,7 @@ import { DEPARTAMENTOS, SHIPPING, SHIPPING_METHODS, shippingCost, type ShippingM
 import { MERCADO_PAGO, whatsappUrl } from '@/lib/site';
 import EmptyCart from './EmptyCart';
 import Honeypot from '@/components/Honeypot';
+import { useFreeShippingFrom } from './ShopSettings';
 
 function orderText(items: CartItem[]): string {
   const lines = items.map((i) => `- ${i.qty} × ${i.name} ${i.colorName} talle ${i.size}`);
@@ -25,6 +26,7 @@ export default function CheckoutForm() {
   const [coupon, setCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
   const [couponError, setCouponError] = useState('');
   const [checkingCoupon, startCouponCheck] = useTransition();
+  const freeFrom = useFreeShippingFrom();
 
   if (items.length === 0) {
     return <EmptyCart />;
@@ -32,7 +34,7 @@ export default function CheckoutForm() {
 
   const subtotal = cartSubtotal(items);
   const discount = coupon?.discount ?? 0;
-  const shipping = shippingCost(method, subtotal - discount);
+  const shipping = shippingCost(method, subtotal - discount, freeFrom);
 
   function checkCoupon() {
     const email = (formRef.current?.elements.namedItem('email') as HTMLInputElement | null)?.value ?? '';
@@ -92,7 +94,7 @@ export default function CheckoutForm() {
                   <small>{SHIPPING[m].detail}</small>
                 </span>
                 <span className="checkout__option-price">
-                  {shippingCost(m, subtotal - discount) ? formatPrice(SHIPPING[m].cost) : 'Gratis'}
+                  {shippingCost(m, subtotal - discount, freeFrom) ? formatPrice(SHIPPING[m].cost) : 'Gratis'}
                 </span>
               </label>
             ))}

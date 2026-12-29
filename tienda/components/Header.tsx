@@ -8,16 +8,16 @@ import type { MenuCategory } from '@/lib/catalog';
 import { cart, cartCount, useCart } from '@/lib/cart';
 import { useFavorites } from '@/lib/favorites';
 import { formatPrice } from '@/lib/format';
-import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { MERCADO_PAGO } from '@/lib/site';
+import { useFreeShippingFrom } from './ShopSettings';
 
-const SHIPPING_LINE = FREE_SHIPPING_FROM > 0 ? `Envío gratis desde ${formatPrice(FREE_SHIPPING_FROM)}` : 'Envíos a todo Uruguay';
-// Barra de arriba: la versión larga (compu) y la corta (celular).
-const TOPBAR = MERCADO_PAGO
-  ? { full: `${SHIPPING_LINE} · Hasta 12 cuotas con Mercado Pago`, short: `${SHIPPING_LINE} · 12 cuotas` }
-  : FREE_SHIPPING_FROM > 0
-    ? { full: `${SHIPPING_LINE} · Envíos a todo Uruguay`, short: SHIPPING_LINE }
-    : { full: 'Envíos a todo Uruguay · Retiro sin costo', short: 'Envíos a todo Uruguay' };
+/** Barra de arriba: la versión larga (compu) y la corta (celular). freeFrom sale del admin → Envíos. */
+function topbar(freeFrom: number): { full: string; short: string } {
+  const shippingLine = freeFrom > 0 ? `Envío gratis desde ${formatPrice(freeFrom)}` : 'Envíos a todo Uruguay';
+  if (MERCADO_PAGO) return { full: `${shippingLine} · Hasta 12 cuotas con Mercado Pago`, short: `${shippingLine} · 12 cuotas` };
+  if (freeFrom > 0) return { full: `${shippingLine} · Envíos a todo Uruguay`, short: shippingLine };
+  return { full: 'Envíos a todo Uruguay · Retiro sin costo', short: 'Envíos a todo Uruguay' };
+}
 
 const LINKS = [
   { href: '/talles', label: 'Talles' },
@@ -36,6 +36,7 @@ export default function Header({ categories }: { categories: MenuCategory[] }) {
   const findInput = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const router = useRouter();
+  const TOPBAR = topbar(useFreeShippingFrom());
   const { items } = useCart();
   const count = cartCount(items);
   const favCount = useFavorites().length;
